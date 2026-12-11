@@ -14,7 +14,13 @@
 #
 # Usage: ./scripts/testnet-e2e.sh            (happy path)
 #        ATTACK=1 ./scripts/testnet-e2e.sh   (also show today's single-resolver attack; needs 10 more USDC)
+#        ASSET=xlm ./scripts/testnet-e2e.sh  (use testnet XLM: no faucet, no trustlines)
+#
+# The escrow pays a 0.3% fee to Trustless Work's fee account. If that account does
+# not exist on testnet (testnet is reset from time to time), a USDC payout fails, so
+# ASSET=xlm creates it with friendbot first. XLM needs no trustline.
 set -euo pipefail
+shopt -s inherit_errexit
 
 NET=testnet
 S="${STELLAR:-stellar}"
@@ -27,10 +33,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LAUDO_WASM="$ROOT/target/wasm32v1-none/release/laudo.wasm"
 ESC_WASM="$ROOT/vendor/trustless-work/escrow_single_release_v2.wasm"
 X="https://stellar.expert/explorer/testnet"
+ASSET="${ASSET:-usdc}"
+TW_FEE=GBWWSOATPLIC72ZBOIM7WJCT7VCAHNWW4QUBZ2H4FORMCCIUM5ZVKSZN
 
 say()  { printf '\n\033[1;36m== %s\033[0m\n' "$*" >&2; }
 ok()   { printf '\033[1;32m   %s\033[0m\n' "$*" >&2; }
 warn() { printf '\033[1;33m   %s\033[0m\n' "$*" >&2; }
+dec()  { awk -v n="$1" 'BEGIN{printf "%.4f", n/10000000}'; }
 addr() { "$S" keys public-key "$1"; }
 inv()  { local src="$1" id="$2"; shift 2; "$S" contract invoke --id "$id" --source "$src" --network "$NET" -- "$@"; }
 view() { local id="$1"; shift; "$S" contract invoke --id "$id" --source deployer --network "$NET" --send=no -- "$@"; }
@@ -49,6 +58,18 @@ done
 CLIENT=$(addr client); FREELANCER=$(addr freelancer); ADMIN=$(addr admin); PLATFORM=$(addr platform)
 P1=$(addr panel1); P2=$(addr panel2); P3=$(addr panel3)
 
+if [ "$ASSET" = "xlm" ]; then
+  say "Asset: testnet XLM"
+  SYM=XLM
+  USDC_SAC=$("$S" contract id asset --asset native --network "$NET")
+  "$S" contract asset deploy --asset native --source deployer --network "$NET" >/dev/null 2>&1 || true
+  if ! curl -sf "https://horizon-testnet.stellar.org/accounts/$TW_FEE" >/dev/null; then
+    curl -sf "https://friendbot.stellar.org/?addr=$TW_FEE" >/dev/null && ok "created Trustless Work's fee account on testnet with friendbot"
+  fi
+  ok "XLM contract $USDC_SAC"
+  bal() { view "$USDC_SAC" balance --id "$1" | tr -d '"'; }
+else
+SYM=USDC
 say "USDC trustlines"
 for k in client freelancer; do
   "$S" tx new change-trust --source "$k" --line "USDC:$USDC_ISSUER" --network "$NET" >/dev/null && ok "$k trusts USDC"
@@ -64,6 +85,7 @@ while [ "$(bal "$CLIENT")" -lt "$need" ]; do
   read -r -p "   Press Enter once it has arrived... " _
 done
 ok "client holds $(( $(bal "$CLIENT") / 10000000 )) USDC"
+fi
 
 say "Deploy Laudo"
 LAUDO=$("$S" contract deploy --wasm "$LAUDO_WASM" --source deployer --network "$NET")
@@ -74,7 +96,7 @@ deploy_escrow_direct() {   # $1 = JSON array of dispute resolvers
   local esc
   esc=$("$S" contract deploy --wasm "$ESC_WASM" --source deployer --network "$NET" -- \
         --admin "$ADMIN" --approved_wasm_hash 0000000000000000000000000000000000000000000000000000000000000000)
-  inv deployer "$esc" initialize_escrow --escrow_properties "$(jq -nc \
+  inv admin "$esc" initialize_escrow --escrow_properties "$(jq -nc \
     --arg c "$CLIENT" --arg f "$FREELANCER" --arg p "$PLATFORM" --arg a "$ADMIN" \
     --arg t "$USDC_SAC" --argjson r "$1" --arg amt "$AMOUNT_STROOPS" '{
       engagement_id:"laudo-e2e", title:"Logo design", description:"Laudo testnet run",
@@ -130,11 +152,11 @@ inv admin "$LAUDO" register --escrow "$ESC" --terms "$(jq -nc --arg p1 "$P1" --a
   '{panel:[$p1,$p2,$p3], quorum:2, evidence_secs:$w, vote_secs:$w, default_split:{($c):10000, ($f):0}}')" >/dev/null
 ok "terms locked"
 
-say "Fund 10 USDC and open a dispute"
+say "Fund 10 $SYM and open a dispute"
 inv client "$ESC" fund_escrow --signer "$CLIENT" --expected_escrow "$(view "$ESC" get_escrow)" --amount "$AMOUNT_STROOPS" >/dev/null
 inv client "$ESC" dispute_escrow --signer "$CLIENT" --reason "Logo not delivered" >/dev/null
 inv bystander "$LAUDO" open_case --escrow "$ESC" >/dev/null
-ok "case open; escrow holds $(( $(bal "$ESC") / 10000000 )) USDC"
+ok "case open; escrow holds $(( $(bal "$ESC") / 10000000 )) $SYM"
 
 say "Evidence"
 inv client     "$LAUDO" file_evidence --escrow "$ESC" --party "$CLIENT"     --uri "ipfs://client-brief" --sha256 "$(printf 'client-brief' | sha256sum | cut -d' ' -f1)" >/dev/null
@@ -150,21 +172,22 @@ inv panel1 "$LAUDO" vote --escrow "$ESC" --member "$P1" --split "$VERDICT" --rea
 inv panel3 "$LAUDO" vote --escrow "$ESC" --member "$P3" --split "$VERDICT" --reason_uri "ipfs://reason-3" >/dev/null
 ok "2 votes"
 
+F0=$(bal "$FREELANCER"); C0=$(bal "$CLIENT")
 say "Execute, sent by a bystander with no role and no key that matters"
 inv bystander "$LAUDO" execute --escrow "$ESC"
-ok "freelancer $(( $(bal "$FREELANCER") / 10000000 )) USDC, client $(( $(bal "$CLIENT") / 10000000 )) USDC (Trustless Work fee 0.3%)"
+ok "freelancer received $(dec $(( $(bal "$FREELANCER") - F0 ))) $SYM, client got back $(dec $(( $(bal "$CLIENT") - C0 ))) $SYM (after Trustless Work's 0.3% fee)"
 ok "Case record:  $(view "$LAUDO" get_case --escrow "$ESC" | jq -c '{outcome, paid}')"
 
 if [ "${ATTACK:-0}" = "1" ]; then
   say "Today's risk: an escrow with three ordinary resolvers"
   for k in resolver1 resolver2 resolver3 thief; do "$S" keys generate "$k" --network "$NET" --fund --overwrite >/dev/null 2>&1 || true; done
-  "$S" tx new change-trust --source thief --line "USDC:$USDC_ISSUER" --network "$NET" >/dev/null
-  R1=$(addr resolver1); THIEF=$(addr thief)
+  [ "$ASSET" = "xlm" ] || "$S" tx new change-trust --source thief --line "USDC:$USDC_ISSUER" --network "$NET" >/dev/null
+  R1=$(addr resolver1); THIEF=$(addr thief); T0=$(bal "$THIEF")
   ESC2=$(deploy_escrow_direct "[\"$R1\",\"$(addr resolver2)\",\"$(addr resolver3)\"]")
   inv client "$ESC2" fund_escrow --signer "$CLIENT" --expected_escrow "$(view "$ESC2" get_escrow)" --amount "$AMOUNT_STROOPS" >/dev/null
   inv client "$ESC2" dispute_escrow --signer "$CLIENT" --reason "Logo not delivered" >/dev/null
   inv resolver1 "$ESC2" resolve_dispute --dispute_resolver "$R1" --distributions "{\"$THIEF\":\"$AMOUNT_STROOPS\"}" >/dev/null
-  warn "resolver1 alone sent $(( $(bal "$THIEF") / 10000000 )) USDC to an outside account   $X/contract/$ESC2"
+  warn "resolver1 alone sent $(dec $(( $(bal "$THIEF") - T0 ))) $SYM to an outside account   $X/contract/$ESC2"
 fi
 
 say "Done"
