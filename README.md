@@ -81,6 +81,9 @@ The 3 USDC difference in payouts is Trustless Work's 0.3% protocol fee.
 
 ## Run it on testnet
 
+The full flow has run on testnet: see [docs/testnet-run.md](docs/testnet-run.md) for every
+transaction, including one resolver draining an ordinary escrow alone.
+
 Needs the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) (v25.2+) and `jq`.
 
 ```bash
