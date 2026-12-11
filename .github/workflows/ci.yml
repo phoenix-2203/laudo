@@ -27,3 +27,28 @@ jobs:
           want=$(grep -o 'sha256: [0-9a-f]*' vendor/trustless-work/SOURCE.md | cut -d' ' -f2)
           got=$(sha256sum vendor/trustless-work/escrow_single_release_v2.wasm | cut -d' ' -f1)
           test "$want" = "$got"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            packages/laudo-client/package-lock.json
+            packages/tw-escrow-client/package-lock.json
+      - name: Install binding dependencies
+        run: |
+          (cd ../../packages/laudo-client && npm ci)
+          (cd ../../packages/tw-escrow-client && npm ci)
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Typecheck and build
+        run: npm run build
