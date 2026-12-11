@@ -35,8 +35,9 @@ resolvers signs alone and moves 997 of 1,000 USDC to an outside address.
 
 1. **Register terms before funding.** The escrow's admin registers a panel,
    a quorum (strict majority), an evidence window, a voting window and a default
-   split. Laudo refuses unless it is the escrow's *only* resolver and the escrow
-   holds no funds yet. Terms never change, so funders see them first.
+   split. Laudo refuses unless it is the escrow's *only* resolver. Terms never
+   change, so funders see them first. If an escrow was funded before its terms
+   were set, terms need the signature of the admin and every party.
 2. **Open a case** once a party disputes the escrow on Trustless Work. Anyone can call.
 3. **File evidence**: each party posts a URI and its SHA-256 during the evidence window.
 4. **Vote**: panel members each vote once for a split during the voting window.
@@ -60,7 +61,7 @@ cargo test -- --nocapture --test-threads=1
 | --- | --- |
 | a01 Today: one of three resolvers signs alone | moves 997 of 1,000 USDC to an outside address |
 | b01 Laudo plus another resolver | refused: `NotSoleResolver` |
-| b02 Terms after funding | refused: `EscrowAlreadyFunded` |
+| b02 Terms after funding | refused unless the admin and every party sign |
 | b03 Terms without the escrow admin's signature | refused |
 | b04 Party on panel, quorum 1 of 3, 10 s window, bad default split | all refused |
 | b05 Changing terms | refused: `TermsAlreadyRegistered` |
@@ -98,7 +99,7 @@ windows. Execute is sent by a bystander account with no role.
 - Laudo holds no funds and has no admin key or upgrade path.
 - A panel member cannot vote a payout to anyone outside the escrow's parties, cannot vote twice, and cannot act alone.
 - Quorum is a strict majority, so two different verdicts can never both pass.
-- Terms are fixed before any money enters the escrow.
+- Terms are fixed before any money enters the escrow, or, if money is already in, only with every party's signature.
 - **Who picks the panel?** The escrow's admin, at creation. Funders see the panel before they fund. Laudo makes the rules binding; it does not make the panel neutral.
 
 Not yet covered: multi-release escrows (per-milestone disputes), `withdraw_remaining_funds`, panel fees.

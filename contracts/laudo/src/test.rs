@@ -22,7 +22,7 @@ struct W<'a> {
     env: Env,
     usdc: token::Client<'a>,
     usdc_admin: token::StellarAssetClient<'a>,
-    arb: LaudoClient<'a>,
+    laudo: LaudoClient<'a>,
     esc: escrow::Client<'a>,
     admin: Address,
     platform: Address,
@@ -72,14 +72,14 @@ fn new_world<'a>() -> W<'a> {
     let usdc = token::Client::new(&env, &sac.address());
     let usdc_admin = token::StellarAssetClient::new(&env, &sac.address());
     add_fee_trustline(&env, &usdc_admin);
-    let arb = LaudoClient::new(&env, &env.register(Laudo, ()));
+    let laudo = LaudoClient::new(&env, &env.register(Laudo, ()));
     let admin = Address::generate(&env);
     let esc_id = env.register(escrow::WASM, (&admin, &BytesN::from_array(&env, &[0u8; 32])));
     let esc = escrow::Client::new(&env, &esc_id);
     W {
         usdc,
         usdc_admin,
-        arb,
+        laudo,
         esc,
         platform: Address::generate(&env),
         client: Address::generate(&env),
@@ -161,10 +161,10 @@ fn terms(w: &W) -> Terms {
 /// Registered, funded, disputed, case open.
 fn open_world<'a>() -> W<'a> {
     let w = new_world();
-    init_escrow(&w, vec![&w.env, w.arb.address.clone()]);
-    w.arb.register(&w.esc.address, &terms(&w));
+    init_escrow(&w, vec![&w.env, w.laudo.address.clone()]);
+    w.laudo.register(&w.esc.address, &terms(&w));
     fund_and_dispute(&w);
-    w.arb.open_case(&w.esc.address);
+    w.laudo.open_case(&w.esc.address);
     w
 }
 
@@ -218,29 +218,67 @@ fn a01_today_one_of_three_resolvers_takes_everything_alone() {
 fn b01_register_requires_laudo_as_sole_resolver() {
     let w = new_world();
     let other = Address::generate(&w.env);
-    init_escrow(&w, vec![&w.env, w.arb.address.clone(), other]);
-    let r = w.arb.try_register(&w.esc.address, &terms(&w));
+    init_escrow(&w, vec![&w.env, w.laudo.address.clone(), other]);
+    let r = w.laudo.try_register(&w.esc.address, &terms(&w));
     println!("B01 escrow with Laudo plus another resolver -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::NotSoleResolver)));
 }
 
 #[test]
-fn b02_register_rejected_after_funding() {
+fn b02_late_terms_need_every_party() {
     let w = new_world();
-    init_escrow(&w, vec![&w.env, w.arb.address.clone()]);
+    let env = &w.env;
+    init_escrow(&w, vec![env, w.laudo.address.clone()]);
     w.usdc_admin.mint(&w.client, &AMOUNT);
     w.esc.fund_escrow(&w.client, &w.esc.get_escrow(), &AMOUNT);
-    let r = w.arb.try_register(&w.esc.address, &terms(&w));
-    println!("B02 terms registered after funding -> {:?}", r.as_ref().err());
-    assert_eq!(r, Err(Ok(Error::EscrowAlreadyFunded)));
+    let t = terms(&w);
+
+    // Admin alone, after funding: refused.
+    let admin_only = MockAuth {
+        address: &w.admin,
+        invoke: &MockAuthInvoke {
+            contract: &w.laudo.address,
+            fn_name: "register",
+            args: (w.esc.address.clone(), t.clone()).into_val(env),
+            sub_invokes: &[],
+        },
+    };
+    env.mock_auths(&[admin_only]);
+    let alone = w.laudo.try_register(&w.esc.address, &t);
+
+    // Admin plus client but not the freelancer: refused.
+    let args = (w.esc.address.clone(), t.clone()).into_val(env);
+    let inv = MockAuthInvoke { contract: &w.laudo.address, fn_name: "register", args, sub_invokes: &[] };
+    env.mock_auths(&[
+        MockAuth { address: &w.admin, invoke: &inv },
+        MockAuth { address: &w.client, invoke: &inv },
+    ]);
+    let missing_one = w.laudo.try_register(&w.esc.address, &t);
+
+    // Everyone signs: accepted.
+    env.mock_auths(&[
+        MockAuth { address: &w.admin, invoke: &inv },
+        MockAuth { address: &w.client, invoke: &inv },
+        MockAuth { address: &w.freelancer, invoke: &inv },
+    ]);
+    let all = w.laudo.try_register(&w.esc.address, &t);
+    println!(
+        "B02 terms after funding: admin alone -> rejected {}; freelancer missing -> rejected {}; all parties -> accepted {}",
+        alone.is_err(),
+        missing_one.is_err(),
+        all.is_ok()
+    );
+    assert!(alone.is_err());
+    assert!(missing_one.is_err());
+    assert!(all.is_ok());
 }
 
 #[test]
 fn b03_register_requires_escrow_admin_signature() {
     let w = new_world();
-    init_escrow(&w, vec![&w.env, w.arb.address.clone()]);
+    init_escrow(&w, vec![&w.env, w.laudo.address.clone()]);
     w.env.set_auths(&[]);
-    let r = w.arb.try_register(&w.esc.address, &terms(&w));
+    let r = w.laudo.try_register(&w.esc.address, &terms(&w));
     println!("B03 register without the escrow admin's signature -> rejected: {}", r.is_err());
     assert!(r.is_err());
 }
@@ -249,28 +287,28 @@ fn b03_register_requires_escrow_admin_signature() {
 fn b04_register_validates_terms() {
     let w = new_world();
     let env = &w.env;
-    init_escrow(&w, vec![env, w.arb.address.clone()]);
+    init_escrow(&w, vec![env, w.laudo.address.clone()]);
     let base = terms(&w);
 
     let mut t = base.clone();
     t.panel = vec![env, w.panel[0].clone(), w.freelancer.clone(), w.panel[2].clone()];
-    let party_on_panel = w.arb.try_register(&w.esc.address, &t);
+    let party_on_panel = w.laudo.try_register(&w.esc.address, &t);
 
     let mut t = base.clone();
     t.quorum = 1;
-    let weak_quorum = w.arb.try_register(&w.esc.address, &t);
+    let weak_quorum = w.laudo.try_register(&w.esc.address, &t);
 
     let mut t = base.clone();
     t.evidence_secs = 10;
-    let short_window = w.arb.try_register(&w.esc.address, &t);
+    let short_window = w.laudo.try_register(&w.esc.address, &t);
 
     let mut t = base.clone();
     t.default_split = split(env, &w.client, 6_000, &w.freelancer, 3_000);
-    let bad_default = w.arb.try_register(&w.esc.address, &t);
+    let bad_default = w.laudo.try_register(&w.esc.address, &t);
 
     let mut t = base.clone();
     t.default_split = split(env, &w.client, 5_000, &w.panel[0], 5_000);
-    let default_to_outsider = w.arb.try_register(&w.esc.address, &t);
+    let default_to_outsider = w.laudo.try_register(&w.esc.address, &t);
 
     println!(
         "B04 party on panel -> {:?}; quorum 1 of 3 -> {:?}; 10 s window -> {:?}; default 90% -> {:?}; default pays a non-party -> {:?}",
@@ -290,11 +328,11 @@ fn b04_register_validates_terms() {
 #[test]
 fn b05_terms_cannot_be_changed() {
     let w = new_world();
-    init_escrow(&w, vec![&w.env, w.arb.address.clone()]);
-    w.arb.register(&w.esc.address, &terms(&w));
+    init_escrow(&w, vec![&w.env, w.laudo.address.clone()]);
+    w.laudo.register(&w.esc.address, &terms(&w));
     let mut t = terms(&w);
     t.default_split = split(&w.env, &w.client, 0, &w.freelancer, 10_000);
-    let r = w.arb.try_register(&w.esc.address, &t);
+    let r = w.laudo.try_register(&w.esc.address, &t);
     println!("B05 second register with new terms -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::TermsAlreadyRegistered)));
 }
@@ -302,9 +340,9 @@ fn b05_terms_cannot_be_changed() {
 #[test]
 fn b06_case_needs_a_real_dispute() {
     let w = new_world();
-    init_escrow(&w, vec![&w.env, w.arb.address.clone()]);
-    w.arb.register(&w.esc.address, &terms(&w));
-    let r = w.arb.try_open_case(&w.esc.address);
+    init_escrow(&w, vec![&w.env, w.laudo.address.clone()]);
+    w.laudo.register(&w.esc.address, &terms(&w));
+    let r = w.laudo.try_open_case(&w.esc.address);
     println!("B06 open case with no dispute on the escrow -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::EscrowNotDisputed)));
 }
@@ -315,17 +353,17 @@ fn b06_case_needs_a_real_dispute() {
 fn c01_panel_decision_executes_with_no_signatures() {
     let w = open_world();
     let env = &w.env;
-    w.arb.file_evidence(&w.esc.address, &w.client, &s(env, "ipfs://client-brief"), &h(env, 1));
-    w.arb.file_evidence(&w.esc.address, &w.freelancer, &s(env, "ipfs://drafts-v3"), &h(env, 2));
+    w.laudo.file_evidence(&w.esc.address, &w.client, &s(env, "ipfs://client-brief"), &h(env, 1));
+    w.laudo.file_evidence(&w.esc.address, &w.freelancer, &s(env, "ipfs://drafts-v3"), &h(env, 2));
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
     let verdict = split(env, &w.freelancer, 7_000, &w.client, 3_000);
-    w.arb.vote(&w.esc.address, &w.panel[0], &verdict, &s(env, "ipfs://reason-a"));
-    w.arb.vote(&w.esc.address, &w.panel[2], &verdict, &s(env, "ipfs://reason-c"));
+    w.laudo.vote(&w.esc.address, &w.panel[0], &verdict, &s(env, "ipfs://reason-a"));
+    w.laudo.vote(&w.esc.address, &w.panel[2], &verdict, &s(env, "ipfs://reason-c"));
 
     env.set_auths(&[]); // nobody signs anything from here
-    w.arb.execute(&w.esc.address);
+    w.laudo.execute(&w.esc.address);
 
-    let c = w.arb.get_case(&w.esc.address);
+    let c = w.laudo.get_case(&w.esc.address);
     let (f, cl) = (w.usdc.balance(&w.freelancer), w.usdc.balance(&w.client));
     println!(
         "C01 2-of-3 verdict executed with zero signatures: freelancer {} USDC, client {} USDC, outcome {:?}",
@@ -346,7 +384,7 @@ fn c02_nobody_can_call_the_escrow_as_laudo() {
     env.set_auths(&[]);
     let mut d: Map<Address, i128> = Map::new(env);
     d.set(Address::generate(env), AMOUNT);
-    let r = w.esc.try_resolve_dispute(&w.arb.address, &d);
+    let r = w.esc.try_resolve_dispute(&w.laudo.address, &d);
     println!("C02 outside call naming Laudo as the resolver -> rejected: {}", r.is_err());
     assert!(r.is_err());
     assert!(!w.esc.get_escrow().dispute.resolved);
@@ -358,8 +396,8 @@ fn c03_one_vote_is_not_enough() {
     let env = &w.env;
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
     let v = split(env, &w.freelancer, 10_000, &w.client, 0);
-    w.arb.vote(&w.esc.address, &w.panel[0], &v, &s(env, ""));
-    let r = w.arb.try_execute(&w.esc.address);
+    w.laudo.vote(&w.esc.address, &w.panel[0], &v, &s(env, ""));
+    let r = w.laudo.try_execute(&w.esc.address);
     println!("C03 one vote, execute -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::QuorumNotReached)));
 }
@@ -369,9 +407,9 @@ fn c04_different_verdicts_do_not_reach_quorum() {
     let w = open_world();
     let env = &w.env;
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
-    w.arb.vote(&w.esc.address, &w.panel[0], &split(env, &w.freelancer, 7_000, &w.client, 3_000), &s(env, ""));
-    w.arb.vote(&w.esc.address, &w.panel[1], &split(env, &w.freelancer, 5_000, &w.client, 5_000), &s(env, ""));
-    let r = w.arb.try_execute(&w.esc.address);
+    w.laudo.vote(&w.esc.address, &w.panel[0], &split(env, &w.freelancer, 7_000, &w.client, 3_000), &s(env, ""));
+    w.laudo.vote(&w.esc.address, &w.panel[1], &split(env, &w.freelancer, 5_000, &w.client, 5_000), &s(env, ""));
+    let r = w.laudo.try_execute(&w.esc.address);
     println!("C04 two different verdicts -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::QuorumNotReached)));
 }
@@ -382,8 +420,8 @@ fn c05_silent_panel_default_unlocks_funds() {
     let env = &w.env;
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + VOTE_SECS + 1);
     env.set_auths(&[]);
-    w.arb.execute(&w.esc.address);
-    let c = w.arb.get_case(&w.esc.address);
+    w.laudo.execute(&w.esc.address);
+    let c = w.laudo.get_case(&w.esc.address);
     println!(
         "C05 nobody voted for 7 days -> {:?}, client refunded {} USDC",
         c.outcome,
@@ -398,11 +436,11 @@ fn c06_windows_are_enforced() {
     let w = open_world();
     let env = &w.env;
     let v = split(env, &w.freelancer, 5_000, &w.client, 5_000);
-    let early_vote = w.arb.try_vote(&w.esc.address, &w.panel[0], &v, &s(env, ""));
+    let early_vote = w.laudo.try_vote(&w.esc.address, &w.panel[0], &v, &s(env, ""));
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
-    let late_evidence = w.arb.try_file_evidence(&w.esc.address, &w.client, &s(env, "x"), &h(env, 9));
+    let late_evidence = w.laudo.try_file_evidence(&w.esc.address, &w.client, &s(env, "x"), &h(env, 9));
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + VOTE_SECS + 1);
-    let late_vote = w.arb.try_vote(&w.esc.address, &w.panel[1], &v, &s(env, ""));
+    let late_vote = w.laudo.try_vote(&w.esc.address, &w.panel[1], &v, &s(env, ""));
     println!(
         "C06 vote during evidence -> {:?}; evidence after deadline -> {:?}; vote after deadline -> {:?}",
         early_vote.as_ref().err(),
@@ -420,14 +458,14 @@ fn c07_outsiders_self_dealing_bad_splits_and_double_votes_rejected() {
     let env = &w.env;
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
     let fair = split(env, &w.freelancer, 5_000, &w.client, 5_000);
-    let outsider = w.arb.try_vote(&w.esc.address, &Address::generate(env), &fair, &s(env, ""));
-    let self_deal = w.arb.try_vote(&w.esc.address, &w.panel[0], &split(env, &w.panel[0], 10_000, &w.client, 0), &s(env, ""));
-    let bad_sum = w.arb.try_vote(&w.esc.address, &w.panel[1], &split(env, &w.freelancer, 9_000, &w.client, 500), &s(env, ""));
-    w.arb.vote(&w.esc.address, &w.panel[2], &fair, &s(env, ""));
-    let twice = w.arb.try_vote(&w.esc.address, &w.panel[2], &fair, &s(env, ""));
+    let outsider = w.laudo.try_vote(&w.esc.address, &Address::generate(env), &fair, &s(env, ""));
+    let self_deal = w.laudo.try_vote(&w.esc.address, &w.panel[0], &split(env, &w.panel[0], 10_000, &w.client, 0), &s(env, ""));
+    let bad_sum = w.laudo.try_vote(&w.esc.address, &w.panel[1], &split(env, &w.freelancer, 9_000, &w.client, 500), &s(env, ""));
+    w.laudo.vote(&w.esc.address, &w.panel[2], &fair, &s(env, ""));
+    let twice = w.laudo.try_vote(&w.esc.address, &w.panel[2], &fair, &s(env, ""));
     let stranger_evidence = {
         env.ledger().set_timestamp(T0);
-        w.arb.try_file_evidence(&w.esc.address, &Address::generate(env), &s(env, "x"), &h(env, 3))
+        w.laudo.try_file_evidence(&w.esc.address, &Address::generate(env), &s(env, "x"), &h(env, 3))
     };
     println!(
         "C07 outsider vote -> {:?}; pay a panel member -> {:?}; split not 100% -> {:?}; vote twice -> {:?}; outsider evidence -> {:?}",
@@ -448,8 +486,8 @@ fn c07_outsiders_self_dealing_bad_splits_and_double_votes_rejected() {
 fn c08_cannot_execute_twice() {
     let w = open_world();
     w.env.ledger().set_timestamp(T0 + EVIDENCE_SECS + VOTE_SECS + 1);
-    w.arb.execute(&w.esc.address);
-    let r = w.arb.try_execute(&w.esc.address);
+    w.laudo.execute(&w.esc.address);
+    let r = w.laudo.try_execute(&w.esc.address);
     println!("C08 second execute -> {:?}", r.as_ref().err());
     assert_eq!(r, Err(Ok(Error::AlreadyExecuted)));
 }
@@ -459,9 +497,9 @@ fn c09_votes_and_evidence_need_their_own_signature() {
     let w = open_world();
     let env = &w.env;
     env.set_auths(&[]);
-    let ev = w.arb.try_file_evidence(&w.esc.address, &w.client, &s(env, "x"), &h(env, 4));
+    let ev = w.laudo.try_file_evidence(&w.esc.address, &w.client, &s(env, "x"), &h(env, 4));
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + 1);
-    let v = w.arb.try_vote(&w.esc.address, &w.panel[0], &split(env, &w.freelancer, 5_000, &w.client, 5_000), &s(env, ""));
+    let v = w.laudo.try_vote(&w.esc.address, &w.panel[0], &split(env, &w.freelancer, 5_000, &w.client, 5_000), &s(env, ""));
     println!(
         "C09 evidence without the party's signature -> rejected: {}; vote without the member's signature -> rejected: {}",
         ev.is_err(),
@@ -477,15 +515,15 @@ fn c10_one_laudo_serves_many_escrows() {
     // A second escrow, same Laudo, different terms.
     let esc2 = escrow::Client::new(env, &env.register(escrow::WASM, (&w.admin, &BytesN::from_array(env, &[0u8; 32]))));
     let w2 = W { esc: esc2, ..new_world_sharing(&w) };
-    init_escrow(&w2, vec![env, w.arb.address.clone()]);
+    init_escrow(&w2, vec![env, w.laudo.address.clone()]);
     let mut t = terms(&w2);
     t.default_split = split(env, &w2.client, 5_000, &w2.freelancer, 5_000);
-    w.arb.register(&w2.esc.address, &t);
+    w.laudo.register(&w2.esc.address, &t);
     fund_and_dispute(&w2);
-    w.arb.open_case(&w2.esc.address);
+    w.laudo.open_case(&w2.esc.address);
     env.ledger().set_timestamp(T0 + EVIDENCE_SECS + VOTE_SECS + 1);
-    w.arb.execute(&w2.esc.address);
-    let first = w.arb.get_case(&w.esc.address).outcome;
+    w.laudo.execute(&w2.esc.address);
+    let first = w.laudo.get_case(&w.esc.address).outcome;
     println!(
         "C10 second escrow settled by default 50/50 (freelancer {} USDC); first escrow still {:?}",
         usdc(w2.usdc.balance(&w2.freelancer)),
@@ -502,7 +540,7 @@ fn new_world_sharing<'a>(w: &W<'a>) -> W<'a> {
         env: env.clone(),
         usdc: token::Client::new(env, &w.usdc.address),
         usdc_admin: token::StellarAssetClient::new(env, &w.usdc.address),
-        arb: LaudoClient::new(env, &w.arb.address),
+        laudo: LaudoClient::new(env, &w.laudo.address),
         esc: escrow::Client::new(env, &w.esc.address),
         admin: w.admin.clone(),
         platform: w.platform.clone(),

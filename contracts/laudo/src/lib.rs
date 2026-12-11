@@ -9,6 +9,8 @@
 //! 1. Before the escrow is funded, its admin registers **terms**: a panel of
 //!    reviewers, a quorum, an evidence window, a voting window and a default
 //!    split. Terms can never change afterwards, so funders see them first.
+//!    If an escrow was funded before its terms were set, terms can still be
+//!    registered, but only with the signature of the admin and every party.
 //! 2. When a party disputes the escrow on Trustless Work, anyone can **open a
 //!    case**. The windows start then.
 //! 3. Parties **file evidence** (a URI plus its SHA-256) during the evidence window.
@@ -45,6 +47,7 @@ pub enum Error {
     TermsAlreadyRegistered = 1,
     TermsNotFound = 2,
     NotSoleResolver = 3,
+    /// Kept for ABI stability; late terms now need every party's signature instead.
     EscrowAlreadyFunded = 4,
     InvalidPanel = 5,
     InvalidQuorum = 6,
@@ -252,9 +255,11 @@ pub struct Laudo;
 
 #[contractimpl]
 impl Laudo {
-    /// Register dispute terms for an escrow. Must be called by the escrow's
-    /// admin, before the escrow holds any funds, and only if Laudo is the
-    /// escrow's one and only dispute resolver. Terms are immutable.
+    /// Register dispute terms for an escrow. Laudo must be the escrow's one
+    /// and only dispute resolver, and the escrow's admin must sign. If the
+    /// escrow already holds funds, every party must sign too, so terms can
+    /// never be imposed on money that was deposited without them. Terms are
+    /// immutable.
     pub fn register(e: Env, escrow: Address, terms: Terms) -> Result<(), Error> {
         let key = Key::Registration(escrow.clone());
         if e.storage().persistent().has(&key) {
@@ -267,11 +272,8 @@ impl Laudo {
         if esc.roles.dispute_resolvers.len() != 1 || !esc.roles.dispute_resolvers.contains(&me) {
             return Err(Error::NotSoleResolver);
         }
-        // Terms must exist before money does.
         let token = esc.trustline.address.clone();
-        if token::Client::new(&e, &token).balance(&escrow) != 0 {
-            return Err(Error::EscrowAlreadyFunded);
-        }
+        let funded = token::Client::new(&e, &token).balance(&escrow) != 0;
         esc.roles.admin.require_auth();
 
         let mut parties: Vec<Address> = Vec::new(&e);
@@ -282,6 +284,14 @@ impl Laudo {
             push_unique(&mut parties, a);
         }
         push_unique(&mut parties, esc.roles.receiver.clone());
+        // Money is already in: terms need everyone's consent.
+        if funded {
+            for p in parties.iter() {
+                if p != esc.roles.admin {
+                    p.require_auth();
+                }
+            }
+        }
 
         let n = terms.panel.len();
         if n == 0 || n > MAX_PANEL {
