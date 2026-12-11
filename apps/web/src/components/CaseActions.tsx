@@ -1,3 +1,4 @@
+import { sortedByAddress } from '../lib/maps'
 import { Buffer } from 'buffer'
 import { useState, type ChangeEvent } from 'react'
 import type { contract } from '@laudo/client'
@@ -78,7 +79,7 @@ export function CaseActions({ d, names, onDone }: { d: CaseData; names: Map<stri
 
       {me && phase === 'voting' && isPanel && !voted && reg && (
         <VoteForm parties={reg.parties} names={names} busy={busy}
-          onSubmit={(split, reason) => run('Vote recorded', () => laudo(me).vote({ escrow: d.escrow.id, member: me, split, reason_uri: reason }))} />
+          onSubmit={(split, reason) => run('Vote recorded', () => laudo(me).vote({ escrow: d.escrow.id, member: me, split: sortedByAddress(split), reason_uri: reason }))} />
       )}
 
       {me && canSettle && (

@@ -1,3 +1,4 @@
+import { toMap } from './maps'
 import {
   Account, Address, BASE_FEE, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk'
@@ -78,7 +79,10 @@ export async function tokenBalance(token: string, holder: string): Promise<bigin
 
 export async function tokenSymbol(token: string): Promise<string> {
   if (!token) return ''
-  try { return String(await read(token, 'symbol')) } catch { return '' }
+  try {
+    const sym = String(await read(token, 'symbol'))
+    return sym === 'native' ? 'XLM' : sym
+  } catch { return '' }
 }
 
 export function laudo(publicKey?: string) {
@@ -97,9 +101,11 @@ export async function getLaudoState(escrow: string): Promise<{ registration: Reg
   if (!config.laudoId) return { registration: null, case: null }
   const c = laudo()
   const [reg, cs] = await Promise.all([c.get_registration({ escrow }), c.get_case({ escrow })])
+  const r = reg.result.isOk() ? reg.result.unwrap() : null
+  const k = cs.result.isOk() ? cs.result.unwrap() : null
   return {
-    registration: reg.result.isOk() ? reg.result.unwrap() : null,
-    case: cs.result.isOk() ? cs.result.unwrap() : null,
+    registration: r && { ...r, terms: { ...r.terms, default_split: toMap(r.terms.default_split as any) } },
+    case: k && { ...k, paid: toMap(k.paid as any), votes: k.votes.map((v) => ({ ...v, split: toMap(v.split as any) })) },
   }
 }
 

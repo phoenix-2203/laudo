@@ -1,3 +1,4 @@
+import { sortedByAddress } from '../lib/maps'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Address } from '../components/Address'
@@ -93,7 +94,7 @@ export function TermsPage() {
       parties.forEach((p, i) => default_split.set(p, def[i] * 100))
       const tx = await laudo(w.address).register({
         escrow: loaded.escrow.id,
-        terms: { panel: members, quorum: q, evidence_secs: BigInt(evSecs), vote_secs: BigInt(voSecs), default_split },
+        terms: { panel: members, quorum: q, evidence_secs: BigInt(evSecs), vote_secs: BigInt(voSecs), default_split: sortedByAddress(default_split) },
       })
       const r = tx.result as { isErr?: () => boolean; unwrapErr?: () => unknown }
       if (r?.isErr?.()) throw r.unwrapErr!()
