@@ -3,3 +3,4 @@ test_snapshots/
 .env
 .stellar/
 node_modules/
+dist/
