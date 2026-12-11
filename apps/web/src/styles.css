@@ -165,7 +165,7 @@ input:focus { border-color: var(--ink); }
 .ribbon .ev { background: #c9d3c2; }
 .ribbon .vo { background: #a9b9a2; }
 .ribbon .df { background: repeating-linear-gradient(135deg, var(--paper-2) 0 6px, #dfe2d8 6px 12px); }
-.ribbon .now { position: absolute; top: 0.6rem; bottom: -0.4rem; width: 2px; background: var(--brass); }
+.ribbon .now { position: absolute; top: 1.15rem; height: 24px; width: 2px; background: var(--brass); }
 .ribbon .now::before { content: 'Now'; position: absolute; top: -1.15rem; left: 50%; transform: translateX(-50%); font-size: var(--t-xs); color: var(--warn); }
 .ribbon .labels { display: grid; grid-template-columns: var(--cols); font-size: var(--t-xs); color: var(--ink-quiet); margin-top: 0.5rem; }
 .ribbon .labels b { display: block; color: var(--ink); font-weight: 500; font-size: var(--t-sm); }

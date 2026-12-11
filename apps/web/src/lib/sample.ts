@@ -68,7 +68,7 @@ export function sampleCase(at: 'voting' | 'awarded') {
     ],
     votes,
     outcome: at === 'awarded' ? { tag: 'PanelDecision', values: undefined } : { tag: 'Open', values: undefined },
-    paid: at === 'awarded' ? new Map([[S.freelancer, 697_9000000n], [S.client, 299_1000000n]]) : new Map(),
+    paid: at === 'awarded' ? new Map([[S.freelancer, 700_0000000n], [S.client, 300_0000000n]]) : new Map(),
   }
   return {
     escrow: escrow(S.escrow, [S.laudo], true),
