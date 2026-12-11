@@ -8,7 +8,8 @@ export function amount(v: bigint | number | string, decimals = 7): string {
   const base = 10n ** BigInt(decimals)
   const whole = abs / base
   const frac = abs % base
-  const fracStr = frac === 0n ? '' : '.' + frac.toString().padStart(decimals, '0').replace(/0+$/, '').slice(0, 2)
+  const shown = frac.toString().padStart(decimals, '0').slice(0, 2).replace(/0+$/, '')
+  const fracStr = shown ? '.' + shown : ''
   return `${neg ? '-' : ''}${whole.toLocaleString('en-US')}${fracStr}`
 }
 
