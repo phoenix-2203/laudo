@@ -94,6 +94,26 @@ The script creates identities, asks you once for testnet USDC from
 escrow with Laudo as its only resolver, then runs the full case with 60-second
 windows. Execute is sent by a bystander account with no role.
 
+## Web app
+
+`apps/web` is the case file for an escrow: paste an escrow contract id and it tells you
+who can settle it on their own, shows the Laudo terms, and walks parties and panel members
+through evidence, votes and settlement with Freighter.
+
+```sh
+cd packages/laudo-client && npm ci && cd ../tw-escrow-client && npm ci && cd ../../apps/web
+npm ci
+VITE_LAUDO_ID=C... npm run dev   # the Laudo contract printed by scripts/testnet-e2e.sh
+npm test                         # quorum rule, case phases, risk check, formatting
+```
+
+Without `VITE_LAUDO_ID` the app still runs: the checker, the sample case
+(`#/case/sample`), the terms builder and the attack lab work with sample data.
+
+To publish it on GitHub Pages: Settings > Pages > Source: GitHub Actions, add the repo
+variable `LAUDO_ID`, then run the `pages` workflow. Set `PAGES_ENABLED=true` to redeploy
+on every push.
+
 ## Security model
 
 - Laudo holds no funds and has no admin key or upgrade path.
@@ -110,6 +130,9 @@ Not yet covered: multi-release escrows (per-milestone disputes), `withdraw_remai
 contracts/laudo/        Soroban contract and tests
 vendor/trustless-work/ Trustless Work v2 escrow wasm (test fixture, unmodified source)
 scripts/               testnet end-to-end script
+packages/laudo-client/ TypeScript bindings for the Laudo contract (generated)
+packages/tw-escrow-client/ TypeScript bindings for the Trustless Work escrow (generated)
+apps/web/              Vite + React case file, terms builder and attack lab
 ```
 
 ## License
