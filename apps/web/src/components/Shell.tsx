@@ -7,7 +7,7 @@ export function Shell({ children, right }: { children: ReactNode; right?: ReactN
     <>
       <header className="bar">
         <Link to="/" className="wordmark">
-          <img src="/seal.svg" alt="" />
+          <img src={`${import.meta.env.BASE_URL}seal.svg`} alt="" />
           Laudo
         </Link>
         <nav aria-label="Main">

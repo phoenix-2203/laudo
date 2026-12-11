@@ -1,0 +1,45 @@
+name: pages
+
+# Publishes the web app to GitHub Pages.
+# One-time setup: repo Settings > Pages > Source: GitHub Actions.
+# Set the repo variable LAUDO_ID (Settings > Secrets and variables > Actions > Variables)
+# to the Laudo contract printed by scripts/testnet-e2e.sh, then run this workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/web/**', 'packages/**']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: ${{ vars.PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: (cd packages/laudo-client && npm ci) && (cd packages/tw-escrow-client && npm ci)
+      - working-directory: apps/web
+        run: npm ci && npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_NETWORK: testnet
+          VITE_LAUDO_ID: ${{ vars.LAUDO_ID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
