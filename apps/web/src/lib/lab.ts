@@ -1,0 +1,20 @@
+/** Results of the contract test suite (contracts/laudo/src/test.rs), run in CI against Trustless Work's v2 escrow wasm. */
+export const LAB = [
+  { id: 'a01', attempt: 'Today, without Laudo: one of three resolvers signs alone and sends the money to an outside address', result: 'Succeeds: 997 of 1,000 USDC moved', bad: true },
+  { id: 'b01', attempt: 'Register terms while another resolver is still listed beside Laudo', result: 'Refused', bad: false },
+  { id: 'b02', attempt: 'Set terms after funding with only the admin, then with one party missing', result: 'Both refused; accepted only when every party signs', bad: false },
+  { id: 'b03', attempt: 'Register terms without the escrow admin’s signature', result: 'Refused', bad: false },
+  { id: 'b04', attempt: 'Put a party on the panel, use a 1-of-3 quorum, a 10-second window, or a default that pays an outsider', result: 'All refused', bad: false },
+  { id: 'b05', attempt: 'Change terms after they are set', result: 'Refused', bad: false },
+  { id: 'b06', attempt: 'Open a case on an escrow nobody disputed', result: 'Refused', bad: false },
+  { id: 'c01', attempt: 'Settle a 2-of-3 verdict with every signature switched off', result: 'Paid: 697 / 299 USDC after the 0.3% fee', bad: false },
+  { id: 'c02', attempt: 'Call the escrow from outside, naming Laudo as the resolver', result: 'Refused', bad: false },
+  { id: 'c03', attempt: 'Settle on a single vote', result: 'Refused: no quorum', bad: false },
+  { id: 'c04', attempt: 'Settle when two members voted different splits', result: 'Refused: no quorum', bad: false },
+  { id: 'c05', attempt: 'Panel stays silent past the voting deadline', result: 'Default paid: client refunded 997 USDC', bad: false },
+  { id: 'c06', attempt: 'Vote during the evidence window, file evidence late, vote late', result: 'All refused', bad: false },
+  { id: 'c07', attempt: 'Outsider votes, a member votes money to themself, a split that isn’t 100%, voting twice, outsider evidence', result: 'All refused', bad: false },
+  { id: 'c08', attempt: 'Settle the same case twice', result: 'Refused', bad: false },
+  { id: 'c09', attempt: 'File evidence or vote without the signer’s own signature', result: 'Refused', bad: false },
+  { id: 'c10', attempt: 'Run a second escrow on the same Laudo contract', result: 'Settled independently', bad: false },
+]
