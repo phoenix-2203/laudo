@@ -2,6 +2,7 @@ import { Buffer } from 'buffer'
 import type { ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Case as LaudoCase, Registration } from '@laudo/client'
+import { config } from '../config'
 import { Address } from '../components/Address'
 import { Seal } from '../components/Seal'
 import { CaseActions } from '../components/CaseActions'
@@ -64,7 +65,18 @@ export function CaseFile({ d, names, side }: { d: CaseData; names: Map<string, s
           {(c?.reason || e.reason) && <blockquote className="reason">“{c?.reason || e.reason}”</blockquote>}
         </header>
 
-        {!reg && (
+        {!reg && !e.resolvers.includes(config.laudoId) && (
+          <>
+            <h2>Laudo is not this escrow's resolver</h2>
+            <p>
+              {e.resolvers.length === 1 ? 'One key' : `Each of ${e.resolvers.length} resolvers`} can settle this escrow
+              on {e.resolvers.length === 1 ? 'its' : 'their'} own, without a vote.{' '}
+              {e.resolved && 'It has already been settled that way. '}
+              <Link to={`/?escrow=${e.id}`}>See who can move the money</Link>.
+            </p>
+          </>
+        )}
+        {!reg && e.resolvers.includes(config.laudoId) && (
           <>
             <h2>No terms yet</h2>
             <p>
@@ -191,7 +203,8 @@ function duration(secs: bigint | number) {
   const s = Number(secs)
   if (s % 86400 === 0) return `${s / 86400} day${s === 86400 ? '' : 's'}`
   if (s % 3600 === 0) return `${s / 3600} hour${s === 3600 ? '' : 's'}`
-  return `${Math.round(s / 60)} minutes`
+  const m = Math.round(s / 60)
+  return `${m} minute${m === 1 ? '' : 's'}`
 }
 
 export function CasePage() {

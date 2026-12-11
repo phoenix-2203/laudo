@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Registration } from '@laudo/client'
 import { Address } from '../components/Address'
@@ -17,6 +17,19 @@ function Verdict({ c }: { c: Checked }) {
   const money = `${amount(e.amount)} ${c.symbol || 'tokens'}`
   switch (risk.level) {
     case 'single-key':
+      if (e.resolved) return (
+        <>
+          <p className="verdict bad">
+            {risk.keysThatActAlone === 1
+              ? `One key settled this escrow's ${money} on its own.`
+              : `This escrow's ${money} were settled by one of ${count(risk.keysThatActAlone).toLowerCase()} keys, alone.`}
+          </p>
+          <p className="quiet">
+            Any one listed dispute resolver could settle the dispute by itself, and one did. No vote, no deadline and
+            no terms agreed before funding.
+          </p>
+        </>
+      )
       return (
         <>
           <p className="verdict bad">
@@ -80,9 +93,18 @@ export function Home() {
     }
   }
 
-  async function check(ev: FormEvent) {
+  useEffect(() => {
+    const v = params.get('escrow')
+    if (v) void runCheck(v.trim())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function check(ev: FormEvent) {
     ev.preventDefault()
-    const v = id.trim()
+    void runCheck(id.trim())
+  }
+
+  async function runCheck(v: string) {
     setErr('')
     if (!isValidContractId(v)) { setErr('That is not a contract address. Trustless Work escrows start with C and are 56 characters long.'); return }
     setBusy(true)
