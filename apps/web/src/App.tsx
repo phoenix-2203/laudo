@@ -1,5 +1,6 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Shell } from './components/Shell'
+import { Home } from './pages/Home'
 
 function Placeholder({ title }: { title: string }) {
   return <section className="paper"><h2>{title}</h2><p className="quiet">Coming next.</p></section>
@@ -10,7 +11,7 @@ export function App() {
     <HashRouter>
       <Shell>
         <Routes>
-          <Route path="/" element={<Placeholder title="Check an escrow" />} />
+          <Route path="/" element={<Home />} />
           <Route path="/terms" element={<Placeholder title="Set terms" />} />
           <Route path="/lab" element={<Placeholder title="Attack lab" />} />
         </Routes>

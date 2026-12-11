@@ -76,6 +76,11 @@ export async function tokenBalance(token: string, holder: string): Promise<bigin
   return BigInt(await read(token, 'balance', [nativeToScVal(Address.fromString(holder))]))
 }
 
+export async function tokenSymbol(token: string): Promise<string> {
+  if (!token) return ''
+  try { return String(await read(token, 'symbol')) } catch { return '' }
+}
+
 export function laudo(publicKey?: string) {
   if (!config.laudoId) throw new Error('No Laudo contract configured. Set VITE_LAUDO_ID.')
   return new LaudoClient({
