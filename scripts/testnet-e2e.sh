@@ -15,6 +15,8 @@
 # Usage: ./scripts/testnet-e2e.sh            (happy path)
 #        ATTACK=1 ./scripts/testnet-e2e.sh   (also show today's single-resolver attack; needs 10 more USDC)
 #        ASSET=xlm ./scripts/testnet-e2e.sh  (use testnet XLM: no faucet, no trustlines)
+#        SILENT=1 ...                        (panel never votes: the default split is paid after the deadline)
+#        LAUDO_ID=C... ...                   (reuse a deployed Laudo instead of deploying a new one)
 #
 # The escrow pays a 0.3% fee to Trustless Work's fee account. If that account does
 # not exist on testnet (testnet is reset from time to time), a USDC payout fails, so
@@ -87,8 +89,12 @@ done
 ok "client holds $(( $(bal "$CLIENT") / 10000000 )) USDC"
 fi
 
-say "Deploy Laudo"
-LAUDO=$("$S" contract deploy --wasm "$LAUDO_WASM" --source deployer --network "$NET")
+if [ -n "${LAUDO_ID:-}" ]; then
+  LAUDO=$LAUDO_ID; say "Using deployed Laudo"
+else
+  say "Deploy Laudo"
+  LAUDO=$("$S" contract deploy --wasm "$LAUDO_WASM" --source deployer --network "$NET")
+fi
 ok "Laudo $LAUDO   $X/contract/$LAUDO"
 
 # ---- create an escrow whose only dispute resolver is Laudo ----
@@ -166,11 +172,16 @@ ok "2 filings"
 say "Wait for the evidence window to close (${WINDOW}s)"
 sleep $((WINDOW + 10))
 
+if [ "${SILENT:-0}" = "1" ]; then
+  say "The panel stays silent; wait for the voting window to close (${WINDOW}s)"
+  sleep $((WINDOW + 10))
+else
 VERDICT=$(jq -nc --arg c "$CLIENT" --arg f "$FREELANCER" '{($f):7000, ($c):3000}')
 say "Panel votes 70/30 for the freelancer (2 of 3)"
 inv panel1 "$LAUDO" vote --escrow "$ESC" --member "$P1" --split "$VERDICT" --reason_uri "ipfs://reason-1" >/dev/null
 inv panel3 "$LAUDO" vote --escrow "$ESC" --member "$P3" --split "$VERDICT" --reason_uri "ipfs://reason-3" >/dev/null
 ok "2 votes"
+fi
 
 F0=$(bal "$FREELANCER"); C0=$(bal "$CLIENT")
 say "Execute, sent by a bystander with no role and no key that matters"
