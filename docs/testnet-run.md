@@ -23,6 +23,18 @@ API key was used.
 
 No person held a key that could move the money on their own.
 
+## A silent panel: the default is paid on time
+
+Same Laudo contract, a new escrow
+([CCWX2FZYXMAFR46RC2RE2B4DGFJEH3WXQDAX4VRK3UJ4DYK6R7CNW76D](https://stellar.expert/explorer/testnet/contract/CCWX2FZYXMAFR46RC2RE2B4DGFJEH3WXQDAX4VRK3UJ4DYK6R7CNW76D)),
+run with `SILENT=1 LAUDO_ID=CDGW… ASSET=xlm`.
+
+1. [Terms registered](https://stellar.expert/explorer/testnet/tx/fd40b09a3a306d618a966501707c966a024d5bd8fab1f8a9e2562f5ae7eed160) before funding, default refunds the client.
+2. [Funded](https://stellar.expert/explorer/testnet/tx/427bddf2616e9a16a0d1afdf4744b7aa0f359124d6bcbdc3e6f7c44345aae59c), [disputed](https://stellar.expert/explorer/testnet/tx/e3ac09ecc5517b4c4ccbc4e058ae11e797af12d59acf71319d7a43428d3fd54e), [case opened](https://stellar.expert/explorer/testnet/tx/d88e247271cacd51633362af73d653baf1da3bf2fac1117df5c5eb47556ebb3c), evidence from [both](https://stellar.expert/explorer/testnet/tx/df9ce1ea32453a7d128c0b9e92f7f8c73138dde26e5fd93489bb9c710fd5cdd7) [sides](https://stellar.expert/explorer/testnet/tx/3eda16e88cc7381b0df94f0ef74c6fa1b520ea6fe90074cefef3f56edc14de2c).
+3. No panel member votes. After the voting window, a bystander [executes](https://stellar.expert/explorer/testnet/tx/fdae47466da896a2e855dac4f4e2de62bee9d0fc4e4455a3077dafb320a0e894): outcome `DefaultApplied`, the client gets 9.97 XLM back.
+
+The money does not stay locked when the panel goes quiet.
+
 ## The same escrow today, with ordinary resolvers
 
 An escrow with three resolver keys is [funded](https://stellar.expert/explorer/testnet/tx/a13cc63f029ae00029740be2825a6392cac57a6951c6250c08141892892eff0a) and [disputed](https://stellar.expert/explorer/testnet/tx/fe5ea1d50bdd57ec79dc15c2582011eacc769eafae0ea65c32d5d120db52b430).
