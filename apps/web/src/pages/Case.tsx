@@ -1,62 +1,12 @@
 import { Buffer } from 'buffer'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Case as LaudoCase, Registration } from '@laudo/client'
 import { Address } from '../components/Address'
 import { Seal } from '../components/Seal'
-import { config } from '../config'
+import { CaseActions } from '../components/CaseActions'
 import { amount, pct, until, when } from '../lib/format'
-import { sampleCase } from '../lib/sample'
-import { getEscrow, getLaudoState, tokenBalance, tokenSymbol, type EscrowView } from '../lib/stellar'
-
-export interface CaseData {
-  escrow: EscrowView
-  balance: bigint
-  symbol: string
-  registration: Registration | null
-  case: LaudoCase | null
-  sample: boolean
-}
-
-export type Phase = 'no-terms' | 'no-dispute' | 'disputed' | 'evidence' | 'voting' | 'overdue' | 'decided'
-
-export function phaseOf(d: CaseData, now = Date.now() / 1000): Phase {
-  if (!d.registration) return 'no-terms'
-  const c = d.case
-  if (!c) return d.escrow.disputed && !d.escrow.resolved ? 'disputed' : 'no-dispute'
-  if (c.outcome.tag !== 'Open') return 'decided'
-  if (now <= Number(c.evidence_deadline)) return 'evidence'
-  if (now <= Number(c.vote_deadline)) return 'voting'
-  return 'overdue'
-}
-
-const splitKey = (m: Map<string, number>) => [...m.entries()].sort().map(([a, b]) => `${a}:${b}`).join('|')
-
-/** The split backed by a quorum of identical votes, if any. Mirrors the contract. */
-export function quorumSplit(reg: Registration, c: LaudoCase): { split: Map<string, number>; votes: number } | null {
-  const counts = new Map<string, { split: Map<string, number>; n: number }>()
-  for (const v of c.votes) {
-    const k = splitKey(v.split)
-    const cur = counts.get(k) ?? { split: v.split, n: 0 }
-    cur.n++
-    counts.set(k, cur)
-  }
-  for (const { split, n } of counts.values()) if (n >= reg.terms.quorum) return { split, votes: n }
-  return null
-}
-
-export function useRoles(d: CaseData | null) {
-  return useMemo(() => {
-    const names = new Map<string, string>()
-    if (!d) return names
-    const e = d.escrow
-    e.approvers.forEach((a, i) => names.set(a, e.approvers.length > 1 ? `Client ${i + 1}` : 'Client'))
-    e.serviceProviders.forEach((a, i) => names.set(a, e.serviceProviders.length > 1 ? `Provider ${i + 1}` : 'Provider'))
-    if (!names.has(e.receiver)) names.set(e.receiver, 'Receiver')
-    d.registration?.terms.panel.forEach((a, i) => names.set(a, `Panel member ${i + 1}`))
-    return names
-  }, [d])
-}
+import { phaseOf, quorumSplit, useCase, useRoles, type CaseData } from '../lib/case'
 
 function SplitLine({ split, names }: { split: Map<string, number>; names: Map<string, string> }) {
   const parts = [...split.entries()].filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1])
@@ -244,35 +194,11 @@ function duration(secs: bigint | number) {
   return `${Math.round(s / 60)} minutes`
 }
 
-export function useCase(escrowId: string, sampleState: 'voting' | 'awarded') {
-  const [d, setD] = useState<CaseData | null>(null)
-  const [err, setErr] = useState('')
-  const load = useCallback(async () => {
-    setErr('')
-    if (escrowId === 'sample') {
-      const s = sampleCase(sampleState)
-      setD({ ...s, symbol: 'USDC', sample: true })
-      return
-    }
-    try {
-      const escrow = await getEscrow(escrowId)
-      const [balance, symbol, st] = await Promise.all([
-        tokenBalance(escrow.token, escrow.id), tokenSymbol(escrow.token), getLaudoState(escrow.id),
-      ])
-      setD({ escrow, balance, symbol, registration: st.registration, case: st.case, sample: false })
-    } catch (e) {
-      setErr(`Couldn't load this escrow on ${config.network}: ${(e as Error).message.slice(0, 160)}`)
-    }
-  }, [escrowId, sampleState])
-  useEffect(() => { load() }, [load])
-  return { d, err, reload: load }
-}
-
 export function CasePage() {
   const { escrow = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const sampleState = params.get('state') === 'voting' ? 'voting' : 'awarded'
-  const { d, err } = useCase(escrow, sampleState)
+  const { d, err, reload } = useCase(escrow, sampleState)
   const names = useRoles(d)
 
   if (err) return <section className="paper"><h2>Case file</h2><p className="error">{err}</p></section>
@@ -284,6 +210,7 @@ export function CasePage() {
       names={names}
       side={
         <aside className="side">
+          <CaseActions d={d} names={names} onDone={reload} />
           {d.sample && (
             <div className="card">
               <h3>Sample case</h3>

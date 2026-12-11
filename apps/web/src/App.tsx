@@ -1,5 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Shell } from './components/Shell'
+import { WalletButton } from './components/WalletButton'
+import { WalletProvider } from './lib/useWallet'
 import { Home } from './pages/Home'
 import { CasePage } from './pages/Case'
 
@@ -9,8 +11,9 @@ function Placeholder({ title }: { title: string }) {
 
 export function App() {
   return (
+    <WalletProvider>
     <HashRouter>
-      <Shell>
+      <Shell right={<WalletButton />}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/case/:escrow" element={<CasePage />} />
@@ -19,5 +22,6 @@ export function App() {
         </Routes>
       </Shell>
     </HashRouter>
+    </WalletProvider>
   )
 }
