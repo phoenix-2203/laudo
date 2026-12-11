@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests (against Trustless Work v2 escrow wasm)
+        run: cargo test -- --nocapture --test-threads=1
+      - name: Install Stellar CLI
+        run: |
+          curl -sSfL https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          sudo mv stellar /usr/local/bin/
+      - name: Build wasm
+        run: stellar contract build
+      - name: Vendored escrow matches SOURCE.md
+        run: |
+          want=$(grep -o 'sha256: [0-9a-f]*' vendor/trustless-work/SOURCE.md | cut -d' ' -f2)
+          got=$(sha256sum vendor/trustless-work/escrow_single_release_v2.wasm | cut -d' ' -f1)
+          test "$want" = "$got"
