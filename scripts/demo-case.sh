@@ -3,7 +3,7 @@
 # on the panel and casts the deciding vote from the web app.
 #
 # Usage: MEMBER=G... LAUDO_ID=C... ./scripts/demo-case.sh
-#   MEMBER    the person's Stellar address; funded with friendbot if new
+#   MEMBER    the person's Stellar address (G...) or smart wallet (C..., e.g. a passkey wallet)
 #   LAUDO_ID  a deployed Laudo (see docs/testnet-run.md)
 #   VOTE_SECS how long the person has to vote (default 2 hours)
 #
@@ -42,7 +42,10 @@ CLIENT=$(addr client); FREELANCER=$(addr freelancer); ADMIN=$(addr admin); PLATF
 P2=$(addr panel2); P3=$(addr panel3)
 
 say "Panel member $MEMBER"
-exists "$MEMBER" || { curl -sf "https://friendbot.stellar.org/?addr=$MEMBER" >/dev/null; ok "funded with 10,000 testnet XLM"; }
+case "$MEMBER" in
+  C*) ok "a smart wallet (for example a passkey wallet); it needs no XLM" ;;
+  *)  exists "$MEMBER" || { curl -sf "https://friendbot.stellar.org/?addr=$MEMBER" >/dev/null; ok "funded with 10,000 testnet XLM"; } ;;
+esac
 exists "$TW_FEE" || curl -sf "https://friendbot.stellar.org/?addr=$TW_FEE" >/dev/null
 XLM=$("$S" contract id asset --asset native --network "$NET")
 
