@@ -1,0 +1,114 @@
+{
+  "network": "testnet",
+  "startedAt": "2026-12-12T20:16:09.416Z",
+  "runs": {
+    "SingleDevelop": {
+      "kind": "SingleDevelop",
+      "escrow": "CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7",
+      "txs": {
+        "init": "4ddefbddae103c6f4785c9ae7e622fb9051c02666424d7ce66dd0b6a08524978",
+        "register": "32877d286c19b841356f61503dd7601928a54786c68fcaa09063199832073c79",
+        "fund": "b1c40c4e76769947de37cd8702bb4d187b8d17cd70d0da5d9118b8fd698d4f27",
+        "dispute": "87c802a4bc6dc0798381b9a25786cf8c6c5f63b980a9bc61f9890913c7e86594",
+        "open": "d18ac4f792151021aa4577dc30b1cf0fb2d2bb195379f8549572be042615d5c2",
+        "sealClient": "8ba3a2e62b649f665dcacfe9c75763f7fd66a4cfb9b921e753cc2dda7939e8be",
+        "sealProvider": "bfba5fdec037b2e63abcb1018a95ba83016db55025a293baa9420e7d8f52ad40",
+        "revealClient": "03e20522bef9866b16c8852fded6249db54e25107f1928e195681212934af18f",
+        "revealProvider": "5a08a331bfa64ce5c5a27f077742ba59936829d53e1f63a9c5626becd0e3add8"
+      },
+      "openedAt": 1797106598064,
+      "windows": {
+        "evidence": 60,
+        "voting": 60
+      },
+      "attacks": {
+        "revealDifferentNumber": "OfferDoesNotMatchSeal (#28)",
+        "outsiderSeals": "NotClientOrProvider (#25)"
+      },
+      "outcome": "Settled",
+      "freelancerGot": "6.3903",
+      "clientGot": "3.4860"
+    },
+    "SingleMain": {
+      "kind": "SingleMain",
+      "escrow": "CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ",
+      "txs": {
+        "init": "9184aa749b32f3a39f5fffc46fc8111a5fcff6e8a80ff32c50cfe3a109b021b8",
+        "register": "b05cdca1a5bf8a6dc3da8db7aafa008f9485186760538fdb153e165125b05e34",
+        "fund": "35b81cb49f048f98915c6f050c99da4395f069f237f92119f80570a14293555e",
+        "dispute": "694864da11aa7c107d93d2396dcd130d7f01bbc5d18a344db67fb184ac34f140",
+        "open": "6ff131e9c1356e48bb9d2833bc35073911f6264bbcb281e0e2e1c9db4e6596a0",
+        "evidenceClient": "40b9496cee6eafdbad47bbd6c253c78149e6accb9b28d200e2abe47c8a2382e9",
+        "evidenceProvider": "161bcbee26e933cbaf0387b896c4eb13f20f33a29233e20981f815eec837bf33",
+        "vote_panel1": "be18df1ea930936bd7958945630f992211e0d1841fcef8ebee5f0117a747be8b",
+        "vote_panel3": "6d027d005c6cfd450af314073c2955b0b2cff4b7ccdc2119c1f376f65ecbe985",
+        "execute": "6daa5211d88646e8cdd182507957bf1f57a084c344d63c2a3281ecd50480681f"
+      },
+      "openedAt": 1797106648750,
+      "windows": {
+        "evidence": 90,
+        "voting": 900
+      },
+      "attacks": {
+        "voteDuringEvidence": "VotingNotOpen (#17)",
+        "outsiderEvidence": "NotParty (#13)",
+        "longUri": "TextTooLong (#23)",
+        "outsiderVote": "NotPanelMember (#14)",
+        "voteForPanelMember": "InvalidSplit (#8)",
+        "callEscrowAsLaudo": "Error(Auth, InvalidAction)",
+        "executeTwice": "AlreadyExecuted (#21)"
+      },
+      "outcome": "PanelDecision",
+      "freelancerGot": "6.9790",
+      "clientGot": "2.9910"
+    },
+    "MultiMain": {
+      "kind": "MultiMain",
+      "escrow": "CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ",
+      "txs": {
+        "init": "791819751eddde79b51f8a93834c751db73405c57994ecec8693d07a7e1dc5fb",
+        "register": "296a3e3cfe26c814072b76d91bc16112713d556fdf4eda03d904c039e0976339",
+        "fund": "dcbf8fab699368ac5a96af9f82928c6ccfb74b58748b34fbf4607904f68a84fd",
+        "dispute": "fbcd88721b25a63034b9ce4ec4b93b115f21ce9fe4e695f4cc42755c44a535aa",
+        "open": "c5428c2a24ba553b4d5fe3b6bca5940eca5f93bf0550301413ae7ac478dd1b27",
+        "execute": "1fcdecdb6e49beaa4aa8739f220fd918107ab0f0461edd3f70442180863dd6c8"
+      },
+      "openedAt": 1797106688201,
+      "windows": {
+        "evidence": 60,
+        "voting": 60
+      },
+      "outcome": "DefaultApplied",
+      "clientGot": "4.9850",
+      "leftInEscrow": "5.0000"
+    },
+    "MultiDevelop": {
+      "kind": "MultiDevelop",
+      "escrow": "CA4Q7W6ZYS4GVBIMHRWNLPPN4P6WHOXZTFEZRT6PKKIDP2OT47GJOFQJ",
+      "txs": {
+        "init": "4d991e5e610bb29c19f821de0898cc8055a88881d41be7263eee7dce817a4f8a",
+        "register": "91d33b3dadf49dfa1ef534196a060535edd563605266d94b6db8033be1f7daa5",
+        "fund": "b22fdecf592cb1c506c4809b2d9fe4dc450467f095ee40d005b6cbc71bc8af8e",
+        "dispute": "2b9ca463d2e08bce5ceb7470153ee48e273d2e6b94e9fb33dff0451d7605ff94",
+        "open": "f0a37a33eb311891c2bc2b7127ff5e41cf9bac51efac2d08255a412f39838ec9",
+        "receiverDeletesAccount": "bdcdf1c59f3ea29f6a86f72df55323709b51fb7db5715256046d4b4e98a0dc3b",
+        "execute": "2fb5ca2452d2e42b80be68601d1e1b3645496b1eab115a84ecba968c1ecf0d94",
+        "claim": "0359d3da12025127d915103fecd6181724feb305187f4a89ce815b7da3db0d42"
+      },
+      "openedAt": 1797106723617,
+      "windows": {
+        "evidence": 60,
+        "voting": 60
+      },
+      "ghost": "GDYBNDLTXTPPMJFN2SBAVQZ2QHNEACBJCIH2W3MDUJM2OJ2Q63VRUS3R",
+      "outcome": "DefaultApplied",
+      "held": "2.9910",
+      "attacks": {
+        "claimWhileAccountGone": "CannotReceiveYet (#31)"
+      },
+      "claimed": "2.9910"
+    }
+  },
+  "laudo": "CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65",
+  "finishedAt": "2026-12-12T20:21:08.924Z"
+}

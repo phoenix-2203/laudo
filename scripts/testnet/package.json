@@ -1,0 +1,11 @@
+{
+  "name": "laudo-testnet-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "laudo2": "node laudo2.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^16.4.1"
+  }
+}
