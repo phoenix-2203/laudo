@@ -1,4 +1,38 @@
-# Testnet run, 11 Dec 2026
+# Laudo 2 on testnet, 12 Dec 2026
+
+`node scripts/testnet/laudo2.mjs` against all four Trustless Work escrow builds, in
+testnet XLM. Laudo: [CASDIJ…2R65](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65), deployed with Trustless Work's testnet fee
+account (`GA6KH5…CK7G`) fixed for `develop` builds. Every escrow had Laudo as its only
+dispute resolver, and its terms were signed by the admin, the client and the freelancer
+together. Full record: [laudo2-testnet-2026-12-12.json](runs/laudo2-testnet-2026-12-12.json).
+
+| Escrow build | What happened | Proof |
+|---|---|---|
+| Single-release, **develop** (the build the Trustless Work API deploys, wasm `20acea48…`) [CDIQOI…TGE7](https://stellar.expert/explorer/testnet/contract/CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7) | Client sealed "up to 70%" for the freelancer, freelancer sealed "at least 60%". Both revealed: **settled at 65%, paid at once, no panel** | [seal](https://stellar.expert/explorer/testnet/tx/8ba3a2e62b649f665dcacfe9c75763f7fd66a4cfb9b921e753cc2dda7939e8be) · [seal](https://stellar.expert/explorer/testnet/tx/bfba5fdec037b2e63abcb1018a95ba83016db55025a293baa9420e7d8f52ad40) · [reveal](https://stellar.expert/explorer/testnet/tx/03e20522bef9866b16c8852fded6249db54e25107f1928e195681212934af18f) · [reveal and payout](https://stellar.expert/explorer/testnet/tx/5a08a331bfa64ce5c5a27f077742ba59936829d53e1f63a9c5626becd0e3add8) |
+| Single-release, **main** [CBX7RH…OWJZ](https://stellar.expert/explorer/testnet/contract/CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ) | Both sides filed evidence; 2 of 3 panel members voted 70/30; **a bystander executed** (PanelDecision): freelancer +6.979 XLM, client +2.991 XLM | [evidence](https://stellar.expert/explorer/testnet/tx/40b9496cee6eafdbad47bbd6c253c78149e6accb9b28d200e2abe47c8a2382e9) · [evidence](https://stellar.expert/explorer/testnet/tx/161bcbee26e933cbaf0387b896c4eb13f20f33a29233e20981f815eec837bf33) · [vote](https://stellar.expert/explorer/testnet/tx/be18df1ea930936bd7958945630f992211e0d1841fcef8ebee5f0117a747be8b) · [vote](https://stellar.expert/explorer/testnet/tx/6d027d005c6cfd450af314073c2955b0b2cff4b7ccdc2119c1f376f65ecbe985) · [execute](https://stellar.expert/explorer/testnet/tx/6daa5211d88646e8cdd182507957bf1f57a084c344d63c2a3281ecd50480681f) |
+| Multi-release, **main** (the build behind most mainnet escrows) [CCOIPQ…GRDQ](https://stellar.expert/explorer/testnet/contract/CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ) | Milestone 0 disputed, panel silent: **default refund for milestone 0 only** (client +4.985 XLM); milestone 1's 5 XLM untouched | [dispute](https://stellar.expert/explorer/testnet/tx/fbcd88721b25a63034b9ce4ec4b93b115f21ce9fe4e695f4cc42755c44a535aa) · [execute](https://stellar.expert/explorer/testnet/tx/1fcdecdb6e49beaa4aa8739f220fd918107ab0f0461edd3f70442180863dd6c8) |
+| Multi-release, **develop** [CA4Q7W…OFQJ](https://stellar.expert/explorer/testnet/contract/CA4Q7W6ZYS4GVBIMHRWNLPPN4P6WHOXZTFEZRT6PKKIDP2OT47GJOFQJ) | The receiver signed the terms, then **deleted its account** so it could not receive. The award was paid anyway; Laudo held its 2.991 XLM. Claim refused while the account was gone; once recreated, **a bystander delivered it** | [account deleted](https://stellar.expert/explorer/testnet/tx/bdcdf1c59f3ea29f6a86f72df55323709b51fb7db5715256046d4b4e98a0dc3b) · [execute](https://stellar.expert/explorer/testnet/tx/2fb5ca2452d2e42b80be68601d1e1b3645496b1eab115a84ecba968c1ecf0d94) · [claim](https://stellar.expert/explorer/testnet/tx/0359d3da12025127d915103fecd6181724feb305187f4a89ce815b7da3db0d42) |
+
+## What the network refused (checked live)
+
+| Attempt | Refused with |
+|---|---|
+| Reveal a different number than the one sealed | `OfferDoesNotMatchSeal (#28)` |
+| Someone other than client or provider seals an offer | `NotClientOrProvider (#25)` |
+| A panel member votes during the evidence window | `VotingNotOpen (#17)` |
+| An outsider files evidence | `NotParty (#13)` |
+| A 201-byte evidence link (flooding storage) | `TextTooLong (#23)` |
+| An outsider votes | `NotPanelMember (#14)` |
+| A panel member votes to pay themselves | `InvalidSplit (#8)` |
+| Anyone calls the escrow's `resolve_dispute` naming Laudo as resolver | `Error(Auth, InvalidAction)`: it needs Laudo's contract address to authorize, which no key can do |
+| Execute a settled case again | `AlreadyExecuted (#21)` |
+| Claim a held share while the recipient still can't receive | `CannotReceiveYet (#31)` |
+
+---
+
+# Laudo 1 on testnet, 11–12 Dec 2026
+
+The first version of Laudo (single-release escrows only, no sealed offers).
 
 `ASSET=xlm ATTACK=1 ./scripts/testnet-e2e.sh`, run end to end on Stellar testnet.
 Every step below can be checked on stellar.expert.
