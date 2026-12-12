@@ -101,7 +101,16 @@ windows. Execute is sent by a bystander account with no role.
 
 `apps/web` is the case file for an escrow: paste an escrow contract id and it tells you
 who can settle it on their own, shows the Laudo terms, and walks parties and panel members
-through evidence, votes and settlement with Varial (formerly Freighter).
+through evidence, votes and settlement.
+
+Panel members can sign in with a **passkey** (fingerprint, face or device PIN) instead of a
+wallet. [Passkey Kit](https://github.com/stellar/passkey-kit) creates a Stellar smart wallet
+controlled only by that passkey and signs each Laudo authorization with it; Laudo's contract
+treats the wallet like any other address. On testnet a throwaway friendbot-funded account in the
+browser pays fees, because Passkey Kit's hosted relayer only sponsors calls into the wallet
+itself. On mainnet that job belongs to a fee-sponsoring relayer (OpenZeppelin Relayer Channels
+behind a proxy that allows Laudo's functions). Anyone with Varial (formerly Freighter) can use it
+instead. `scripts/passkey-e2e.py` tests the passkey path end to end.
 
 ```sh
 cd packages/laudo-client && npm ci && cd ../tw-escrow-client && npm ci && cd ../../apps/web

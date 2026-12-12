@@ -44,6 +44,21 @@ One member had voted 70/30. The person connected Varial on the live site, cast t
 matching vote, and pressed Settle the case, signing both in Varial. Outcome
 `PanelDecision`: 7 XLM to the provider, 3 XLM to the client, before the 0.3% fee.
 
+## A passkey wallet votes, from the live site
+
+12 Dec 2026. `scripts/passkey-e2e.py https://phoenix-2203.github.io/laudo` drove the live
+site in Chrome with a virtual passkey authenticator:
+
+1. Created a passkey and, through Passkey Kit, a smart wallet secured only by it:
+   [CAVEE4HLDDW7ATHGRZMZOD7P6ORX44IWYJ5LSINPVHX7D6NUM7VBEXX4](https://stellar.expert/explorer/testnet/contract/CAVEE4HLDDW7ATHGRZMZOD7P6ORX44IWYJ5LSINPVHX7D6NUM7VBEXX4).
+2. `demo-case.sh` put that wallet on a panel
+   ([escrow CAYKZ57VU3PD4Z2UWPJSI7VD46LVSNLFB7QE4SGF23BTBETRSJLNNNN6](https://stellar.expert/explorer/testnet/contract/CAYKZ57VU3PD4Z2UWPJSI7VD46LVSNLFB7QE4SGF23BTBETRSJLNNNN6),
+   [case file](https://phoenix-2203.github.io/laudo/#/case/CAYKZ57VU3PD4Z2UWPJSI7VD46LVSNLFB7QE4SGF23BTBETRSJLNNNN6)).
+3. The wallet cast the deciding 70/30 vote and settled the case, each signed with the passkey.
+4. After a reload, signing in with the same passkey found the same wallet.
+
+The panel member never held a secret key, an extension or any XLM.
+
 ## The same escrow today, with ordinary resolvers
 
 An escrow with three resolver keys is [funded](https://stellar.expert/explorer/testnet/tx/a13cc63f029ae00029740be2825a6392cac57a6951c6250c08141892892eff0a) and [disputed](https://stellar.expert/explorer/testnet/tx/fe5ea1d50bdd57ec79dc15c2582011eacc769eafae0ea65c32d5d120db52b430).
