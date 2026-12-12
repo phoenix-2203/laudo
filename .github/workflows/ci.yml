@@ -22,11 +22,9 @@ jobs:
           sudo mv stellar /usr/local/bin/
       - name: Build wasm
         run: stellar contract build
-      - name: Vendored escrow matches SOURCE.md
-        run: |
-          want=$(grep -o 'sha256: [0-9a-f]*' vendor/trustless-work/SOURCE.md | cut -d' ' -f2)
-          got=$(sha256sum vendor/trustless-work/escrow_single_release_v2.wasm | cut -d' ' -f1)
-          test "$want" = "$got"
+      - name: Vendored Trustless Work escrows match their checksums
+        working-directory: vendor/trustless-work
+        run: sha256sum -c SHA256SUMS
 
   web:
     runs-on: ubuntu-latest
