@@ -1,251 +1,341 @@
-import { useWallet } from '../lib/useWallet'
 import { Buffer } from 'buffer'
-import type { ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import type { Case as LaudoCase, Registration } from '@laudo/client'
-import { config } from '../config'
+import { useState, type ReactElement } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { Accord } from '../components/Accord'
 import { Address } from '../components/Address'
-import { Seal } from '../components/Seal'
-import { CaseActions } from '../components/CaseActions'
+import { CheckForm } from '../components/CheckForm'
+import { SignIn } from '../components/SignIn'
+import { NETS, type Net } from '../config'
+import {
+  getEscrow, getLaudoState, isContractId, offerSeal, quorumSplit, stageOf, tokenSymbol,
+  type EscrowView, type LaudoState, type Stage,
+} from '../lib/chain'
+import { explain } from '../lib/errors'
 import { amount, pct, until, when } from '../lib/format'
-import { phaseOf, quorumSplit, useCase, useRoles, type CaseData } from '../lib/case'
+import { useT } from '../lib/i18n'
+import { sortedByAddress } from '../lib/maps'
+import { useAsync } from '../lib/useAsync'
+import { useWallet } from '../lib/useWallet'
 
-function SplitLine({ split, names }: { split: Map<string, number>; names: Map<string, string> }) {
-  const parts = [...split.entries()].filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1])
-  return (
-    <>
-      <div>{parts.map(([a, b]) => `${names.get(a) ?? 'Party'} ${pct(b)}`).join(', ') || 'Nothing'}</div>
-      <div className="split" aria-hidden="true">
-        {parts.map(([a, b]) => <span key={a} style={{ width: `${b / 100}%` }} />)}
-      </div>
-    </>
-  )
+function roleOf(e: EscrowView, a: string, laudo: string, lang: string): string {
+  const es = lang === 'es'
+  if (a === laudo) return 'Laudo'
+  if (e.approvers.includes(a)) return es ? 'Cliente' : 'Client'
+  if (e.serviceProviders.includes(a)) return 'Freelancer'
+  if (a === e.receiver) return es ? 'Receptor' : 'Receiver'
+  if (a === e.platform) return es ? 'Plataforma' : 'Platform'
+  if (a === e.admin) return 'Admin'
+  return es ? 'Parte' : 'Party'
 }
 
-function Ribbon({ c, reg }: { c: LaudoCase; reg: Registration }) {
-  const ev = Number(reg.terms.evidence_secs)
-  const vo = Number(reg.terms.vote_secs)
-  // Each stage gets at least a fifth of the bar so its label fits; the "now" marker
-  // is placed within the stage it falls in.
-  const raw = [ev, vo, (ev + vo) * 0.25]
-  const sum = raw.reduce((a, b) => a + b, 0)
-  const w = raw.map((x) => Math.max(x / sum, 0.2))
-  const ws = w.map((x) => x / w.reduce((a, b) => a + b, 0))
-  const t = Date.now() / 1000 - Number(c.opened_at)
-  const seg = t < ev ? 0 : t < ev + vo ? 1 : 2
-  const start = [0, ev, ev + vo][seg]
-  const within = Math.min(1, Math.max(0, (t - start) / raw[seg]))
-  const pos = ws.slice(0, seg).reduce((a, b) => a + b, 0) + ws[seg] * within
-  const cols = ws.map((x) => `${x}fr`).join(' ')
+export function CheckPage() {
+  const { t } = useT()
   return (
-    <div className="ribbon" style={{ ['--cols' as string]: cols }}>
-      {c.outcome.tag === 'Open' && <div className="now" style={{ left: `${pos * 100}%` }} />}
-      <div className="track"><span className="ev" /><span className="vo" /><span className="df" /></div>
-      <div className="labels">
-        <span><b>Evidence</b>until {when(c.evidence_deadline)}</span>
-        <span><b>Voting</b>until {when(c.vote_deadline)}</span>
-        <span><b>Default</b>if no quorum</span>
-      </div>
+    <div className="wrap" style={{ padding: '56px 24px 80px', maxWidth: 760 }}>
+      <h1>{t('check.h2')}</h1>
+      <p className="lede" style={{ margin: '16px 0 32px' }}>{t('check.lede')}</p>
+      <CheckForm />
     </div>
   )
-}
-
-export function CaseFile({ d, names, side }: { d: CaseData; names: Map<string, string>; side?: ReactNode }) {
-  const { escrow: e, registration: reg, case: c } = d
-  const { address: me } = useWallet()
-  const phase = phaseOf(d)
-  const q = reg && c ? quorumSplit(reg, c) : null
-  const decided = c && c.outcome.tag !== 'Open'
-
-  return (
-    <div className="case">
-      <article className="paper">
-        {d.sample && <p className="quiet" style={{ fontSize: 'var(--t-xs)', marginTop: 0 }}>Sample data, not read from the network.</p>}
-        <header className="case-head">
-          <p className="quiet" style={{ margin: 0 }}>Case file</p>
-          <h1 className="title">{e.title || 'Untitled escrow'}</h1>
-          <dl className="facts">
-            <dt>Escrow</dt><dd><Address a={e.id} />, Trustless Work {e.version}</dd>
-            <dt>Held now</dt><dd>{amount(d.balance)} {d.symbol} of {amount(e.amount)}</dd>
-            {e.approvers.map((a) => (<FactRow key={a} label={names.get(a)!} a={a} />))}
-            {e.serviceProviders.map((a) => (<FactRow key={a} label={names.get(a)!} a={a} />))}
-            <dt>Escrow admin</dt><dd><Address a={e.admin} /></dd>
-          </dl>
-          {(c?.reason || e.reason) && <blockquote className="reason">“{c?.reason || e.reason}”</blockquote>}
-        </header>
-
-        {!reg && !e.resolvers.includes(config.laudoId) && (
-          <>
-            <h2>Laudo is not this escrow's resolver</h2>
-            <p>
-              {e.resolvers.length === 1 ? 'One key' : `Each of ${e.resolvers.length} resolvers`} can settle this escrow
-              on {e.resolvers.length === 1 ? 'its' : 'their'} own, without a vote.{' '}
-              {e.resolved && 'It has already been settled that way. '}
-              <Link to={`/?escrow=${e.id}`}>See who can move the money</Link>.
-            </p>
-          </>
-        )}
-        {!reg && e.resolvers.includes(config.laudoId) && (
-          <>
-            <h2>No terms yet</h2>
-            <p>
-              Laudo has no terms for this escrow, so it cannot settle a dispute on it. The escrow admin should{' '}
-              <Link to={`/terms?escrow=${e.id}`}>set terms</Link> before anyone funds it.
-            </p>
-          </>
-        )}
-
-        {reg && c && (
-          <>
-            <h2>Timeline</h2>
-            <Ribbon c={c} reg={reg} />
-            <p className="quiet" style={{ fontSize: 'var(--t-sm)' }}>
-              {phase === 'evidence' && `Both sides can file evidence until ${when(c.evidence_deadline)} (${until(c.evidence_deadline)}).`}
-              {phase === 'voting' && `The panel is voting until ${when(c.vote_deadline)} (${until(c.vote_deadline)}).`}
-              {phase === 'overdue' && `Voting closed ${until(c.vote_deadline)}. ${q ? 'A quorum was reached.' : 'No quorum, so the default split applies.'} Anyone can now settle the case.`}
-              {phase === 'decided' && `Case opened ${when(c.opened_at)} and settled.`}
-            </p>
-          </>
-        )}
-
-        {reg && (
-          <>
-            <h2>Terms</h2>
-            <p className="quiet" style={{ marginTop: 0, fontSize: 'var(--t-sm)' }}>Set {when(reg.registered_at)}. They cannot be changed.</p>
-            <dl className="facts">
-              <dt>Panel</dt>
-              <dd>{reg.terms.panel.map((a, i) => (<span key={a}>{i > 0 && ', '}<Address a={a} label={a === me ? `member ${i + 1} (you)` : `member ${i + 1}`} /></span>))}</dd>
-              <dt>Decision</dt><dd>{reg.terms.quorum} matching votes of {reg.terms.panel.length}</dd>
-              <dt>Evidence window</dt><dd>{duration(reg.terms.evidence_secs)} from the case opening</dd>
-              <dt>Voting window</dt><dd>{duration(reg.terms.vote_secs)} after evidence closes</dd>
-              <dt>If the panel is silent</dt><dd><SplitLine split={reg.terms.default_split} names={names} /></dd>
-            </dl>
-          </>
-        )}
-
-        {reg && !c && (
-          <>
-            <h2>No open case</h2>
-            <p className="empty">
-              {phase === 'disputed'
-                ? 'A dispute was raised on Trustless Work. Anyone can open the case to start the evidence window.'
-                : 'Nobody has disputed this escrow.'}
-            </p>
-          </>
-        )}
-
-        {c && (
-          <>
-            <h2>Evidence</h2>
-            {c.evidence.length === 0 ? <p className="empty">Nothing filed yet.</p> : (
-              <ol className="docket">
-                {c.evidence.map((ev, i) => (
-                  <li key={i}>
-                    <span className="when">{when(ev.filed_at)}</span>
-                    <span>
-                      <b>{names.get(ev.party) ?? 'Party'}</b> filed{' '}
-                      {/^https?:\/\//.test(ev.uri) ? <a href={ev.uri} target="_blank" rel="noreferrer">{ev.uri}</a> : <span>{ev.uri}</span>}
-                      <div className="hash">SHA-256 {Buffer.from(ev.sha256).toString('hex')}</div>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <h2>Votes</h2>
-            {c.votes.length === 0 ? <p className="empty">No votes yet.</p> : (
-              <ol className="docket">
-                {c.votes.map((v) => (
-                  <li key={v.member}>
-                    <span className="when">{when(v.cast_at)}</span>
-                    <span>
-                      <b>{names.get(v.member)}</b> voted
-                      <SplitLine split={v.split} names={names} />
-                      {v.reason_uri && <div className="hash">Reasons: {v.reason_uri}</div>}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            <h2>Award</h2>
-            {decided ? (
-              <div className="award">
-                <Seal
-                  kind={c.outcome.tag === 'PanelDecision' ? 'panel' : 'default'}
-                  panel={reg!.terms.panel.length}
-                  votes={q?.votes ?? 0}
-                  quorum={reg!.terms.quorum}
-                />
-                <div>
-                  <p style={{ margin: 0, fontFamily: 'var(--serif)', fontSize: 'var(--t-lg)' }}>
-                    {c.outcome.tag === 'PanelDecision'
-                      ? `The panel decided with ${q?.votes ?? reg!.terms.quorum} matching votes.`
-                      : 'The panel did not reach a quorum in time, so the default split was paid.'}
-                  </p>
-                  <ul className="paid">
-                    {[...c.paid.entries()].map(([a, v]) => (
-                      <li key={a}><span>{names.get(a) ?? <Address a={a} />}</span><span>{amount(v)} {d.symbol}</span></li>
-                    ))}
-                  </ul>
-                  <p className="quiet" style={{ fontSize: 'var(--t-xs)' }}>Amounts before Trustless Work's 0.3% protocol fee.</p>
-                </div>
-              </div>
-            ) : (
-              <p className="empty">
-                {q ? 'A quorum has voted. Anyone can now settle the case and pay it out.' : 'No award yet.'}
-              </p>
-            )}
-          </>
-        )}
-      </article>
-      {side}
-    </div>
-  )
-}
-
-function FactRow({ label, a }: { label: string; a: string }) {
-  return (<><dt>{label}</dt><dd><Address a={a} /></dd></>)
-}
-
-function duration(secs: bigint | number) {
-  const s = Number(secs)
-  if (s % 86400 === 0) return `${s / 86400} day${s === 86400 ? '' : 's'}`
-  if (s % 3600 === 0) return `${s / 3600} hour${s === 3600 ? '' : 's'}`
-  const m = Math.round(s / 60)
-  return `${m} minute${m === 1 ? '' : 's'}`
 }
 
 export function CasePage() {
-  const { escrow = '' } = useParams()
-  const [params, setParams] = useSearchParams()
-  const sampleState = params.get('state') === 'voting' ? 'voting' : 'awarded'
-  const { d, err, reload } = useCase(escrow, sampleState)
-  const { address: me } = useWallet()
-  const names = useRoles(d, me)
+  const { net: netParam = 'testnet', escrow = '', milestone: mParam } = useParams()
+  const net = (netParam === 'mainnet' ? 'mainnet' : 'testnet') as Net
+  const { t, lang } = useT()
+  const laudoId = NETS[net].laudoId
+  const [m, setM] = useState(Number(mParam ?? 0))
+  const q = useAsync(async () => {
+    if (!isContractId(escrow)) throw new Error(t('check.bad'))
+    const e = await getEscrow(net, escrow)
+    const [s, sym] = await Promise.all([getLaudoState(net, escrow, m, laudoId), tokenSymbol(net, e.token)])
+    return { e, s, sym }
+  }, [net, escrow, m])
 
-  if (err) return <section className="paper"><h2>Case file</h2><p className="error">{err}</p></section>
-  if (!d) return <section className="paper"><p className="quiet">Reading the escrow…</p></section>
+  if (q.loading && !q.data) return <div className="wrap" style={{ padding: '72px 24px' }}><p className="muted"><span className="spin" /> {t('case.loading')}</p></div>
+  if (q.error || !q.data) {
+    return (
+      <div className="wrap stack" style={{ padding: '72px 24px', maxWidth: 760 }}>
+        <h2>{t('case.notFound')} {t(`net.${net}`)}.</h2>
+        <p className="muted mono small">{String((q.error as Error)?.message ?? q.error).slice(0, 200)}</p>
+        <CheckForm initial={escrow} initialNet={net} />
+      </div>
+    )
+  }
+
+  const { e, s, sym } = q.data
+  const es = lang === 'es'
+  const reg = s.registration
+  const c = s.case
+  const laudoOnly = !!laudoId && e.resolvers.length === 1 && e.resolvers[0] === laudoId
+  const stage = stageOf(e.multi ? { disputed: !!e.milestones[m]?.disputed, resolved: !!e.milestones[m]?.resolved } : e, s)
+  const names = (a: string) => roleOf(e, a, laudoId, lang)
 
   return (
-    <CaseFile
-      d={d}
-      names={names}
-      side={
-        <aside className="side">
-          <CaseActions d={d} names={names} onDone={reload} />
-          {d.sample && (
-            <div className="card">
-              <h3>Sample case</h3>
-              <p>Switch between the case during voting and after the award.</p>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
-                <button className="btn" onClick={() => setParams({ state: 'voting' })} aria-pressed={sampleState === 'voting'}>During voting</button>
-                <button className="btn" onClick={() => setParams({ state: 'awarded' })} aria-pressed={sampleState === 'awarded'}>Awarded</button>
+    <div className="wrap" style={{ padding: '48px 24px 80px' }}>
+      <div className="spread">
+        <div>
+          <p className="muted small">{t('case.h1')} · Trustless Work {e.version}{e.multi ? (es ? ', varios hitos' : ', multi-release') : ''} · {t(`net.${net}`)}</p>
+          <h1 style={{ marginTop: 8 }}>{e.title || e.engagementId || (es ? 'Escrow sin título' : 'Untitled escrow')}</h1>
+        </div>
+        <div style={{ textAlign: 'right' }}>
+          <div className="count" style={{ fontSize: '2.4rem' }}>{amount(e.balance)} {sym}</div>
+          <div className="muted small">{es ? 'en el escrow ahora' : 'held now'}</div>
+        </div>
+      </div>
+
+      <div className={`note ${laudoOnly ? 'good' : e.resolvers.length === 1 ? 'bad' : 'warn'}`} style={{ margin: '28px 0' }}>
+        {laudoOnly ? t('case.laudo') : e.resolvers.length === 1 ? t('case.single') : t('case.notLaudo')}
+        {!laudoOnly && (
+          <div className="small" style={{ marginTop: 6 }}>
+            {t('case.resolvers')}: {e.resolvers.map((r) => <span key={r} style={{ marginRight: 10 }}><Address a={r} net={net} /> ({names(r)})</span>)}
+          </div>
+        )}
+      </div>
+
+      {e.multi && e.milestones.length > 1 && (
+        <div className="seg" role="group" aria-label="Milestone" style={{ marginBottom: 24 }}>
+          {e.milestones.map((x) => (
+            <button key={x.index} aria-pressed={m === x.index} onClick={() => setM(x.index)}>
+              {es ? 'Hito' : 'Milestone'} {x.index + 1}{x.disputed && !x.resolved ? ' •' : ''}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="try-grid" style={{ gridTemplateColumns: '1fr 380px' }}>
+        <div className="stack" style={{ ['--gap' as string]: '40px' }}>
+          {c && (
+            <section>
+              <div className="spread" style={{ marginBottom: 16 }}>
+                <h2>{t('case.timeline')}</h2>
+                {c.outcome !== 'Open' && <Link to={`/award/${net}/${escrow}/${m}`} className="btn small">{t('case.award')}</Link>}
               </div>
-            </div>
+              <Timeline s={s} stage={stage} />
+              {c.outcome !== 'Open' && (
+                <div style={{ marginTop: 20 }}>
+                  <Accord providerBps={shareBps(c.paid, c.provider)} client={c.paid.get(c.client) ?? 0n} provider={c.paid.get(c.provider) ?? 0n} symbol={sym}
+                    clientLabel={names(c.client)} providerLabel={names(c.provider)} />
+                </div>
+              )}
+            </section>
           )}
+
+          {c && s.evidence.length > 0 && (
+            <section>
+              <h3 style={{ marginBottom: 12 }}>{t('case.evidence')}</h3>
+              <table>
+                <thead><tr><th>{es ? 'Quién' : 'Who'}</th><th>{es ? 'Enlace' : 'Link'}</th><th>SHA-256</th><th>{es ? 'Cuándo' : 'When'}</th></tr></thead>
+                <tbody>
+                  {s.evidence.map((x, i) => (
+                    <tr key={i}>
+                      <td>{names(x.party)}</td>
+                      <td style={{ overflowWrap: 'anywhere' }}>{/^https?:\/\//.test(x.uri) ? <a href={x.uri} target="_blank" rel="noreferrer nofollow">{x.uri}</a> : <span className="mono">{x.uri}</span>}</td>
+                      <td className="mono small" title={x.sha256}>{x.sha256.slice(0, 10)}…</td>
+                      <td className="small">{when(x.filedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {c && s.votes.length > 0 && (
+            <section>
+              <h3 style={{ marginBottom: 12 }}>{t('case.votes')}</h3>
+              <div className="stack" style={{ ['--gap' as string]: '14px' }}>
+                {s.votes.map((v) => (
+                  <div key={v.member}>
+                    <div className="spread small"><span><Address a={v.member} net={net} /></span><span className="muted">{pct(v.split.get(c.provider) ?? 0)} {es ? 'al freelancer' : 'to the freelancer'} · {when(v.castAt)}</span></div>
+                    <div style={{ marginTop: 6 }}><Accord small providerBps={v.split.get(c.provider) ?? 0} /></div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section>
+            <h3 style={{ marginBottom: 12 }}>{es ? 'Roles' : 'Roles'}</h3>
+            <dl className="facts">
+              {e.approvers.map((a) => <Fact key={`a${a}`} k={es ? 'Cliente (aprueba)' : 'Client (approver)'} a={a} net={net} />)}
+              {e.serviceProviders.map((a) => <Fact key={`s${a}`} k="Freelancer" a={a} net={net} />)}
+              {e.receiver && <Fact k={es ? 'Receptor' : 'Receiver'} a={e.receiver} net={net} />}
+              <Fact k={es ? 'Plataforma' : 'Platform'} a={e.platform} net={net} />
+              <Fact k="Admin" a={e.admin} net={net} />
+              <dt>{es ? 'Monto' : 'Amount'}</dt><dd>{amount(e.amount)} {sym}</dd>
+              {e.reason && (<><dt>{es ? 'Motivo de la disputa' : 'Dispute reason'}</dt><dd>“{e.reason}”</dd></>)}
+            </dl>
+          </section>
+        </div>
+
+        <aside className="stack" style={{ ['--gap' as string]: '24px' }}>
+          {reg ? (
+            <div className="panel">
+              <h3 style={{ marginBottom: 14 }}>{t('case.terms')}</h3>
+              <dl className="facts small">
+                <dt>{t('case.panel')}</dt><dd>{reg.panel.map((p) => <div key={p}><Address a={p} net={net} /></div>)}</dd>
+                <dt>{t('case.quorum')}</dt><dd>{reg.quorum} / {reg.panel.length}</dd>
+                <dt>{t('case.windows')}</dt><dd>{dur(reg.evidenceSecs, lang)} + {dur(reg.voteSecs, lang)}</dd>
+                <dt>{t('case.default')}</dt>
+                <dd>{[...reg.defaultSplit].filter(([, b]) => b > 0).map(([a, b]) => `${names(a)} ${pct(b)}`).join(', ')}</dd>
+              </dl>
+            </div>
+          ) : laudoOnly ? (
+            <p className="note warn">{t('case.noTerms')}</p>
+          ) : null}
+          {net === 'testnet' && laudoOnly && reg && <Actions e={e} s={s} stage={stage} m={m} onDone={q.reload} />}
         </aside>
-      }
-    />
+      </div>
+    </div>
+  )
+}
+
+function Fact({ k, a, net }: { k: string; a: string; net: Net }) {
+  return (<><dt>{k}</dt><dd><Address a={a} net={net} /></dd></>)
+}
+
+const shareBps = (paid: Map<string, bigint>, who: string) => {
+  const tot = [...paid.values()].reduce((x, y) => x + y, 0n)
+  return tot ? Number(((paid.get(who) ?? 0n) * 10_000n) / tot) : 0
+}
+
+function dur(secs: number, lang: string) {
+  const es = lang === 'es'
+  if (secs % 86400 === 0) return `${secs / 86400} ${es ? 'd' : 'd'}`
+  if (secs % 3600 === 0) return `${secs / 3600} h`
+  if (secs % 60 === 0) return `${secs / 60} min`
+  return `${secs} s`
+}
+
+function Timeline({ s, stage }: { s: LaudoState; stage: Stage }) {
+  const { lang } = useT()
+  const es = lang === 'es'
+  const c = s.case!
+  const order: Stage[] = ['evidence', 'voting', 'closed']
+  const at = stage === 'overdue' ? 2 : order.indexOf(stage)
+  const cls = (i: number) => (c.outcome !== 'Open' || i < at ? 'done' : i === at ? 'now' : '')
+  return (
+    <ol className="timeline">
+      <li className="done"><div className="t">{es ? 'Caso abierto' : 'Case opened'}</div><div className="d">{when(c.openedAt)}</div></li>
+      <li className={cls(0)}><div className="t">{es ? 'Pruebas' : 'Evidence'}</div><div className="d">{es ? 'hasta' : 'until'} {when(c.evidenceDeadline)} ({until(c.evidenceDeadline)})</div></li>
+      <li className={cls(1)}><div className="t">{es ? 'Votación del panel' : 'Panel vote'}</div><div className="d">{es ? 'hasta' : 'until'} {when(c.voteDeadline)} ({until(c.voteDeadline)})</div></li>
+      <li className={cls(2)}>
+        <div className="t">{c.outcome === 'Open' ? (es ? 'Pago' : 'Payout') : c.outcome === 'Settled' ? (es ? 'Acuerdo' : 'Settled') : c.outcome === 'PanelDecision' ? (es ? 'Decisión del panel' : 'Panel decision') : (es ? 'Reparto por defecto' : 'Default split')}</div>
+        <div className="d">{stage === 'overdue' ? (es ? 'Vencido: cualquiera puede ejecutarlo' : 'Overdue: anyone can execute it') : ''}</div>
+      </li>
+    </ol>
+  )
+}
+
+/** What the signed-in wallet can do now. Salts for sealed offers stay in this browser. */
+function Actions({ e, s, stage, m, onDone }: { e: EscrowView; s: LaudoState; stage: Stage; m: number; onDone: () => void }) {
+  const w = useWallet()
+  const { t, lang } = useT()
+  const es = lang === 'es'
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const [bps, setBps] = useState(5000)
+  const [uri, setUri] = useState('')
+  const reg = s.registration!
+  const c = s.case
+  const me = w.address
+
+  if (!me) return <div className="panel"><h3 style={{ marginBottom: 12 }}>{t('case.actions')}</h3><p className="muted small" style={{ marginBottom: 14 }}>{t('case.connect')}</p><SignIn /></div>
+
+  const act = (label: string, build: () => Promise<any>) => async () => {
+    setErr(''); setBusy(label)
+    try {
+      const tx = await build()
+      await w.send(tx)
+      onDone()
+    } catch (x) {
+      setErr(explain(x))
+    } finally {
+      setBusy('')
+    }
+  }
+  const L = () => w.laudo()
+  const saltKey = (round: number) => `laudo.salt.${e.id}.${m}.${round}.${me}`
+  const isParty = reg.parties.includes(me)
+  const isSide = !!c && (me === c.client || me === c.provider)
+  const isPanel = reg.panel.includes(me)
+  const voted = s.votes.some((v) => v.member === me)
+  const held = c?.held.get(me) ?? 0n
+  const quorum = quorumSplit(reg, s.votes)
+  const round = s.offers?.round ?? 0
+  const mySealed = c && s.offers && (me === c.client ? s.offers.clientSealed : s.offers.providerSealed)
+  const bothSealed = s.offers?.clientSealed && s.offers?.providerSealed
+  const myRevealed = c && s.offers && (me === c.client ? s.offers.clientBps != null : s.offers.providerBps != null)
+
+  const items: ReactElement[] = []
+  if (!c && (stage === 'disputed')) {
+    items.push(<button key="open" className="btn" disabled={!!busy} onClick={act('open', async () => (await L()).open_case({ escrow: e.id, milestone: m }))}>{es ? 'Abrir el caso' : 'Open the case'}</button>)
+  }
+  if (c && c.outcome === 'Open' && isSide && stage === 'evidence') {
+    const myShare = me === c.provider
+    if (!mySealed) {
+      items.push(
+        <div key="seal" className="slider">
+          <label htmlFor="offer">{myShare ? (es ? 'Lo mínimo que aceptas' : 'The least you’ll accept') : (es ? 'Lo máximo que darías al freelancer' : 'The most you’d give the freelancer')}</label>
+          <div className="count" style={{ fontSize: '2rem' }}>{pct(bps)}</div>
+          <input id="offer" type="range" min={0} max={10000} step={100} value={bps} onChange={(x) => setBps(Number(x.target.value))} />
+          <button className="btn" disabled={!!busy} onClick={act('seal', async () => {
+            const salt = crypto.getRandomValues(new Uint8Array(32))
+            localStorage.setItem(saltKey(round), JSON.stringify({ bps, salt: Buffer.from(salt).toString('hex') }))
+            return (await L()).seal_offer({ escrow: e.id, milestone: m, party: me, seal: Buffer.from(await offerSeal(round, bps, salt)) })
+          })}>{es ? 'Sellar oferta' : 'Seal my offer'}</button>
+        </div>,
+      )
+    } else if (bothSealed && !myRevealed) {
+      const saved = localStorage.getItem(saltKey(round))
+      items.push(saved
+        ? <button key="reveal" className="btn" disabled={!!busy} onClick={act('reveal', async () => {
+            const v = JSON.parse(saved) as { bps: number; salt: string }
+            return (await L()).reveal_offer({ escrow: e.id, milestone: m, party: me, bps: v.bps, salt: Buffer.from(v.salt, 'hex') })
+          })}>{es ? 'Revelar mi oferta' : 'Reveal my offer'}</button>
+        : <p key="nosalt" className="note warn small">{es ? 'La sal de tu oferta no está en este navegador.' : 'Your offer’s salt isn’t in this browser.'}</p>)
+    } else {
+      items.push(<p key="wait" className="muted small">{es ? 'Esperando a la otra parte.' : 'Waiting for the other side.'}</p>)
+    }
+  }
+  if (c && c.outcome === 'Open' && isParty && stage === 'evidence') {
+    items.push(
+      <div key="ev" className="stack" style={{ ['--gap' as string]: '8px' }}>
+        <label>{t('try.evidence')}<input value={uri} maxLength={200} onChange={(x) => setUri(x.target.value)} placeholder="https://…" /></label>
+        <button className="btn quiet" disabled={!!busy || !uri.trim()} onClick={act('file', async () => {
+          const sha = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uri.trim())))
+          return (await L()).file_evidence({ escrow: e.id, milestone: m, party: me, uri: uri.trim(), sha256: Buffer.from(sha) })
+        })}>{t('try.file')}</button>
+      </div>,
+    )
+  }
+  if (c && c.outcome === 'Open' && isPanel && !voted && stage === 'voting') {
+    items.push(
+      <div key="vote" className="slider">
+        <label htmlFor="vote">{es ? 'Parte para el freelancer' : 'Freelancer’s share'}</label>
+        <div className="count" style={{ fontSize: '2rem' }}>{pct(bps)}</div>
+        <input id="vote" type="range" min={0} max={10000} step={500} value={bps} onChange={(x) => setBps(Number(x.target.value))} />
+        <Accord small providerBps={bps} />
+        <button className="btn" disabled={!!busy} onClick={act('vote', async () => (await L()).vote({
+          escrow: e.id, milestone: m, member: me, reason_uri: '',
+          split: sortedByAddress(new Map([[c.provider, bps], [c.client, 10_000 - bps]].filter(([, b]) => (b as number) > 0) as [string, number][])),
+        }))}>{es ? 'Votar' : 'Cast my vote'}</button>
+      </div>,
+    )
+  }
+  if (c && c.outcome === 'Open' && (stage === 'overdue' || (stage === 'voting' && quorum))) {
+    items.push(<button key="exec" className="btn sage" disabled={!!busy} onClick={act('exec', async () => (await L()).execute({ escrow: e.id, milestone: m }))}>{t('try.execute')}</button>)
+  }
+  if (held > 0n) {
+    items.push(<button key="claim" className="btn" disabled={!!busy} onClick={act('claim', async () => (await L()).claim({ escrow: e.id, milestone: m, to: me }))}>{es ? 'Reclamar lo retenido' : 'Claim what Laudo holds for you'} ({amount(held)})</button>)
+  }
+
+  return (
+    <div className="panel stack" style={{ ['--gap' as string]: '16px' }}>
+      <h3>{t('case.actions')}</h3>
+      {items.length ? items : <p className="muted small">{es ? 'Nada por hacer con esta cuenta ahora.' : 'Nothing for this account to do right now.'}</p>}
+      {busy && <p className="muted small"><span className="spin" /> {t('common.loading')}</p>}
+      {err && <p className="error small" role="alert">{err}</p>}
+    </div>
   )
 }

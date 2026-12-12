@@ -1,0 +1,297 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Accord } from '../components/Accord'
+import { Address, Tx } from '../components/Address'
+import { SignIn } from '../components/SignIn'
+import { getLaudoState, waitForLedgerTime, type CaseView } from '../lib/chain'
+import {
+  clientEvidence, execute, fileEvidence, panelVotes, revealOffers, sealOffers, setUp, type Demo, type Step,
+} from '../lib/demo'
+import { explain } from '../lib/errors'
+import { pct } from '../lib/format'
+import { useT, type I18nKey } from '../lib/i18n'
+import { useWallet } from '../lib/useWallet'
+
+const STEPS: Step[] = ['accounts', 'deploy', 'init', 'terms', 'fund', 'dispute', 'open']
+type Phase = 'ready' | 'setting' | 'choose' | 'offer' | 'panel' | 'silence' | 'done'
+
+export function TryPage() {
+  const w = useWallet()
+  const { t, lang } = useT()
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [step, setStep] = useState<Step | null>(null)
+  const [demo, setDemo] = useState<Demo | null>(null)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [ask, setAsk] = useState(7000)
+  const [noDeal, setNoDeal] = useState(false)
+  const [evidence, setEvidence] = useState('')
+  const [filed, setFiled] = useState(false)
+  const [left, setLeft] = useState<number | null>(null)
+  const [result, setResult] = useState<CaseView | null>(null)
+  const top = useRef<HTMLDivElement>(null)
+
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [phase])
+
+  const run = async (label: string, f: () => Promise<void>) => {
+    setError('')
+    setBusy(label)
+    try {
+      await f()
+    } catch (e) {
+      setError(explain(e))
+    } finally {
+      setBusy('')
+      setLeft(null)
+    }
+  }
+
+  const finish = async (d: Demo) => {
+    const s = await getLaudoState('testnet', d.escrow)
+    setResult(s.case)
+    setPhase('done')
+  }
+
+  const start = () =>
+    run('setup', async () => {
+      setPhase('setting')
+      const d = await setUp(w.address, w.authorize, setStep)
+      setDemo(d)
+      setStep(null)
+      setPhase('choose')
+    }).then(() => setPhase((p) => (p === 'setting' ? 'ready' : p)))
+
+  const offer = () =>
+    run('offer', async () => {
+      const d = demo!
+      setNoDeal(false)
+      await sealOffers(d, ask, w.authorize)
+      const settled = await revealOffers(d, w.authorize)
+      if (settled) await finish(d)
+      else setNoDeal(true)
+    })
+
+  const toPanel = () =>
+    run('panel', async () => {
+      const d = demo!
+      setPhase('panel')
+      await clientEvidence(d)
+    })
+
+  const fileMine = () =>
+    run('file', async () => {
+      const text = new TextEncoder().encode(evidence.trim())
+      const sha = new Uint8Array(await crypto.subtle.digest('SHA-256', text))
+      await fileEvidence(demo!, evidence.trim(), sha, w.authorize)
+      setFiled(true)
+    })
+
+  const panelDecides = () =>
+    run('votes', async () => {
+      const d = demo!
+      const s = await getLaudoState('testnet', d.escrow)
+      await waitForLedgerTime('testnet', s.case!.evidenceDeadline, setLeft)
+      setLeft(null)
+      // The bot panel reads the file: evidence from you tips it your way.
+      await panelVotes(d, filed ? 7000 : 4000)
+      await execute(d)
+      await finish(d)
+    })
+
+  const silence = () =>
+    run('silence', async () => {
+      const d = demo!
+      setPhase('silence')
+      const s = await getLaudoState('testnet', d.escrow)
+      await waitForLedgerTime('testnet', s.case!.voteDeadline, setLeft)
+      setLeft(null)
+      await execute(d)
+      await finish(d)
+    })
+
+  const reset = () => {
+    setPhase('ready'); setDemo(null); setResult(null); setNoDeal(false); setFiled(false); setEvidence(''); setError('')
+  }
+
+  const es = lang === 'es'
+  const done = (s: Step) => STEPS.indexOf(s) < (step ? STEPS.indexOf(step) : demo ? STEPS.length : -1)
+  const txFor: Partial<Record<Step, string>> = demo?.txs ?? {}
+
+  return (
+    <div className="wrap" ref={top} style={{ padding: '56px 24px 80px', scrollMarginTop: 40 }}>
+      <h1>{t('try.h1')}</h1>
+      <p className="lede" style={{ margin: '16px 0 40px' }}>{t('try.lede')}</p>
+
+      <div className="try-grid">
+        <aside className="panel flat">
+          <h3 style={{ marginBottom: 16 }}>{es ? 'El escrow' : 'The escrow'}</h3>
+          <ol className="timeline">
+            {STEPS.map((s) => (
+              <li key={s} className={done(s) ? 'done' : step === s ? 'now' : ''}>
+                <div className="t">{t(`try.step.${s}` as I18nKey)}</div>
+                <div className="d">
+                  {step === s && <span className="spin" />}
+                  {done(s) && txFor[s] && <Tx hash={txFor[s]!} />}
+                </div>
+              </li>
+            ))}
+          </ol>
+          {demo && (
+            <p className="small muted">
+              {es ? 'Escrow' : 'Escrow'} <Address a={demo.escrow} />{' · '}
+              <Link to={`/case/testnet/${demo.escrow}`}>{es ? 'Ver el caso' : 'Open the case'}</Link>
+            </p>
+          )}
+        </aside>
+
+        <section className="panel" aria-live="polite">
+          {!w.address && (
+            <>
+              <h3 style={{ marginBottom: 16 }}>{t('try.who')}</h3>
+              <SignIn />
+            </>
+          )}
+
+          {w.address && phase === 'ready' && (
+            <div className="stack">
+              <h3>{es ? 'Listo' : 'Ready'}</h3>
+              <p className="muted">
+                {es
+                  ? 'Crearemos un escrow real de Trustless Work con Laudo como único resolvedor. Firmarás dos veces: los términos y tu oferta o tus pruebas. Las comisiones de testnet corren por nuestra cuenta.'
+                  : 'We’ll create a real Trustless Work escrow with Laudo as its only resolver. You’ll sign twice: the terms, then your offer or evidence. We pay the testnet fees.'}
+              </p>
+              <p className="small muted">{es ? 'Tú:' : 'You:'} <Address a={w.address} /></p>
+              <button className="btn" onClick={start} disabled={!!busy}>{t('try.start')}</button>
+            </div>
+          )}
+
+          {phase === 'setting' && (
+            <div className="stack">
+              <h3>{es ? 'Creando el escrow…' : 'Setting up the escrow…'}</h3>
+              <p className="muted">{step && t(`try.step.${step}` as I18nKey)}</p>
+              {step === 'terms' && (
+                <p className="note">{es ? 'Tu billetera te pedirá firmar los términos.' : 'Your wallet will ask you to sign the terms.'}</p>
+              )}
+            </div>
+          )}
+
+          {phase === 'choose' && demo && (
+            <div className="stack">
+              <h3>{t('try.choose')}</h3>
+              <p className="muted small">
+                {es ? 'El cliente disputó: ' : 'The client disputed: '}<em>“The homepage shipped late and breaks on mobile”</em>
+              </p>
+              {noDeal && <p className="note warn">{t('try.noDeal')}</p>}
+              <div className="choice">
+                <button onClick={() => setPhase('offer')} disabled={!!busy}><strong>{t('try.offer.h')}</strong><span>{t('try.offer.p')}</span></button>
+                <button onClick={toPanel} disabled={!!busy}><strong>{t('try.panel.h')}</strong><span>{t('try.panel.p')}</span></button>
+                <button onClick={silence} disabled={!!busy}><strong>{t('try.silence.h')}</strong><span>{t('try.silence.p')}</span></button>
+              </div>
+            </div>
+          )}
+
+          {phase === 'offer' && demo && (
+            <div className="stack" style={{ ['--gap' as string]: '20px' }}>
+              <h3>{t('try.offer.h')}</h3>
+              <div className="slider">
+                <label htmlFor="ask">{t('try.ask')}</label>
+                <div className="count">{pct(ask)}</div>
+                <input id="ask" type="range" min={1000} max={9500} step={100} value={ask} onChange={(e) => setAsk(Number(e.target.value))} disabled={!!busy} />
+                <Accord providerBps={ask} small />
+                <p className="small muted">
+                  {es
+                    ? `De 100 XLM, pides ${ask / 100} XLM. El cliente sella su propio límite; ninguno ve la cifra del otro hasta revelar.`
+                    : `Of 100 XLM, you ask for ${ask / 100} XLM. The client seals its own limit; neither sees the other’s number until both reveal.`}
+                </p>
+              </div>
+              {noDeal && <p className="note warn">{t('try.noDeal')}</p>}
+              <div className="row">
+                <button className="btn" onClick={offer} disabled={!!busy}>{busy === 'offer' && <span className="spin" />} {t('try.seal')}</button>
+                {noDeal && <button className="btn ghost" onClick={toPanel} disabled={!!busy}>{t('try.panel.h')}</button>}
+              </div>
+            </div>
+          )}
+
+          {phase === 'panel' && demo && (
+            <div className="stack" style={{ ['--gap' as string]: '20px' }}>
+              <h3>{t('try.panel.h')}</h3>
+              <p className="muted small">
+                {es ? 'El cliente ya presentó capturas de pantalla. Tienes 60 segundos para presentar las tuyas.' : 'The client has filed screenshots. You have 60 seconds to file yours.'}
+              </p>
+              {!filed ? (
+                <div className="stack" style={{ ['--gap' as string]: '10px' }}>
+                  <label>
+                    {t('try.evidence')}
+                    <input value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="https://github.com/you/homepage/pull/12" maxLength={200} />
+                  </label>
+                  <div className="row">
+                    <button className="btn quiet" onClick={fileMine} disabled={!!busy || !evidence.trim()}>{busy === 'file' && <span className="spin" />} {t('try.file')}</button>
+                    <button className="btn" onClick={panelDecides} disabled={!!busy}>{t('try.votes')}</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="note good">{es ? 'Pruebas presentadas. Su SHA-256 quedó registrado en la cadena.' : 'Evidence filed. Its SHA-256 is now on chain.'}</p>
+                  <button className="btn" onClick={panelDecides} disabled={!!busy}>{t('try.votes')}</button>
+                </>
+              )}
+              {busy === 'votes' && (
+                <p className="muted">
+                  <span className="spin" />{' '}
+                  {left != null ? `${t('try.waitEvidence')}: ${left}s` : es ? 'El panel vota y se ejecuta el pago…' : 'The panel votes, then the payout runs…'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {phase === 'silence' && (
+            <div className="stack">
+              <h3>{t('try.silence.h')}</h3>
+              <p className="muted">
+                <span className="spin" />{' '}
+                {left != null ? `${t('try.waitVote')}: ${left}s` : es ? 'Ejecutando el reparto por defecto…' : 'Paying the default split…'}
+              </p>
+              <p className="small muted">{es ? 'Cualquiera puede ejecutar el caso vencido; nadie decide.' : 'Anyone can execute an overdue case; nobody decides.'}</p>
+            </div>
+          )}
+
+          {phase === 'done' && result && demo && (
+            <div className="stack" style={{ ['--gap' as string]: '24px' }}>
+              <div className="spread">
+                <h3>{t(`try.done.${result.outcome}` as I18nKey)}</h3>
+                {demo.txs.execute ? <Tx hash={demo.txs.execute} /> : demo.txs[`revealYou${demo.round}`] && <Tx hash={demo.txs[`revealYou${demo.round}`]} />}
+              </div>
+              {(() => {
+                const c = result.paid.get(result.client) ?? 0n
+                const p = result.paid.get(result.provider) ?? 0n
+                const tot = c + p
+                return (
+                  <Accord providerBps={tot ? Number((p * 10_000n) / tot) : 0} client={c} provider={p} symbol="XLM"
+                    clientLabel={t('try.client')} providerLabel={t('try.you')} />
+                )
+              })()}
+              <p className="small muted">
+                {es ? 'Trustless Work y la plataforma cobran sus comisiones antes del pago.' : 'Trustless Work and the platform take their fees before the payout.'}
+              </p>
+              <div className="row">
+                <Link className="btn" to={`/award/testnet/${demo.escrow}`}>{t('try.award')}</Link>
+                <button className="btn ghost" onClick={reset}>{t('try.again')}</button>
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <div className="stack" style={{ marginTop: 20 }}>
+              <p className="error" role="alert">{error}</p>
+              {phase === 'ready' && w.address && <button className="btn ghost small" onClick={start}>{t('common.retry')}</button>}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

@@ -1,12 +1,10 @@
 import { Buffer } from 'buffer'
 ;(globalThis as unknown as { Buffer: typeof Buffer }).Buffer ??= Buffer
 
-import '@fontsource/literata/400.css'
-import '@fontsource/literata/600.css'
-import '@fontsource/literata/400-italic.css'
-import '@fontsource/public-sans/400.css'
-import '@fontsource/public-sans/500.css'
-import '@fontsource/public-sans/700.css'
+import '@fontsource/instrument-serif/400.css'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource/inter-tight/400.css'
+import '@fontsource/inter-tight/500.css'
 import './styles.css'
 
 import { StrictMode } from 'react'

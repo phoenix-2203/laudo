@@ -1,9 +1,12 @@
 import { Address } from '@stellar/stellar-sdk'
 
 // The generated bindings return a contract Map as an array of [key, value] pairs.
-export function toMap<K, V>(x: Map<K, V> | [K, V][] | null | undefined): Map<K, V> {
+/** scValToNative gives a plain object; the generated client gives [k, v] pairs. */
+export function toMap<K, V>(x: Map<K, V> | [K, V][] | Record<string, V> | null | undefined): Map<K, V> {
   if (!x) return new Map()
-  return x instanceof Map ? x : new Map(x)
+  if (x instanceof Map) return x
+  if (Array.isArray(x)) return new Map(x)
+  return new Map(Object.entries(x) as unknown as [K, V][])
 }
 
 // Order of an address key in a Soroban map: accounts before contracts, then raw bytes.

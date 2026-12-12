@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { short } from '../lib/format'
+import { useT } from '../lib/i18n'
 import { useWallet } from '../lib/useWallet'
 import { SignIn } from './SignIn'
 
 export function WalletButton() {
   const w = useWallet()
+  const { t } = useT()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
@@ -19,17 +21,20 @@ export function WalletButton() {
   }, [open])
 
   if (w.address) {
-    const how = w.kind === 'passkey' ? 'Passkey wallet' : 'Varial'
     return (
-      <button className="btn on-baize" onClick={w.disconnect} title={`${how}: ${w.address}. Click to sign out.`}>
-        {w.kind === 'passkey' && <span className="pk-dot" aria-hidden="true" />}{short(w.address, 4)}
+      <button className="btn ghost small" onClick={w.disconnect} title={`${w.address}. ${t('wallet.signOut')}`}>
+        <span className="mono">{short(w.address, 4)}</span>
       </button>
     )
   }
   return (
-    <div className="signin-menu" ref={box}>
-      <button className="btn on-baize" aria-expanded={open} onClick={() => setOpen(!open)}>Sign in</button>
-      {open && <div className="signin-pop" role="dialog" aria-label="Sign in"><SignIn compact /></div>}
+    <div ref={box} style={{ position: 'relative' }}>
+      <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>{t('wallet.signIn')}</button>
+      {open && (
+        <div role="dialog" aria-label={t('wallet.signIn')} className="panel" style={{ position: 'absolute', right: 0, top: 44, width: 340, padding: 16, boxShadow: '0 20px 60px #0008', zIndex: 20 }}>
+          <SignIn />
+        </div>
+      )}
     </div>
   )
 }

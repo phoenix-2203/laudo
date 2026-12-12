@@ -1,46 +1,62 @@
 import { useState, type FormEvent } from 'react'
+import { useT } from '../lib/i18n'
 import { useWallet } from '../lib/useWallet'
 
-/** Ways to sign in: a passkey (no wallet needed) or the Varial extension. */
-export function SignIn({ compact = false }: { compact?: boolean }) {
+const ERRORS: Record<string, { en: string; es: string }> = {
+  PASSKEY_CLOSED: { en: 'The passkey prompt was closed. Try again when you’re ready.', es: 'Se cerró la ventana de la passkey. Vuelve a intentarlo cuando quieras.' },
+  VARIAL_MISSING: { en: 'Varial isn’t installed in this browser. Install it from varial.app, or use a passkey.', es: 'Varial no está instalado en este navegador. Instálalo desde varial.app, o usa una passkey.' },
+}
+
+/** Every way to sign in: passkey, Varial, or a throwaway testnet key. */
+export function SignIn() {
   const w = useWallet()
+  const { t, lang } = useT()
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
 
-  function create(ev: FormEvent) {
+  const create = (ev: FormEvent) => {
     ev.preventDefault()
     if (name.trim()) void w.createPasskey(name.trim())
   }
+  const err = w.error && (ERRORS[w.error]?.[lang] ?? w.error)
 
   return (
-    <div className={compact ? 'signin compact' : 'signin'}>
+    <div className="stack" style={{ ['--gap' as string]: '10px' }}>
       {!creating ? (
-        <>
-          <button className="btn seal" disabled={w.busy} onClick={() => void w.connectPasskey()}>
-            {w.busy ? 'Waiting for your passkey…' : 'Sign in with a passkey'}
+        <div className="choice">
+          <button disabled={w.busy} onClick={() => void w.connectPasskey()}>
+            <strong>{t('try.passkey')}</strong>
+            <span>{lang === 'es' ? 'Huella, rostro o PIN del dispositivo.' : 'Fingerprint, face or device PIN.'}</span>
           </button>
-          <p className="hint">
-            New here? <button className="linklike" onClick={() => setCreating(true)}>Create a passkey</button>. It uses
-            your fingerprint, face or device PIN. No wallet or recovery phrase needed.
-          </p>
-        </>
+          <button disabled={w.busy} onClick={() => setCreating(true)}>
+            <strong>{t('try.passkeyNew')}</strong>
+            <span>{lang === 'es' ? 'Sin extensión ni frase de recuperación. Las comisiones de testnet corren por nuestra cuenta.' : 'No extension, no recovery phrase. We pay the testnet fees.'}</span>
+          </button>
+          <button disabled={w.busy} onClick={() => void w.connect()}>
+            <strong>{t('try.varial')}</strong>
+            <span>{lang === 'es' ? 'Tu billetera de Stellar, en testnet.' : 'Your Stellar wallet, on testnet.'}</span>
+          </button>
+          <button disabled={w.busy} onClick={() => void w.useDemoKey()}>
+            <strong>{t('try.quick')}</strong>
+            <span>{t('try.quickNote')}</span>
+          </button>
+        </div>
       ) : (
-        <form onSubmit={create}>
-          <label htmlFor="pk-name">Your name, as it appears in your passkey list</label>
-          <input id="pk-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ada Obi, arbitrator" autoFocus />
-          <button className="btn seal" disabled={w.busy || !name.trim()}>
-            {w.busy ? 'Setting up your account…' : 'Create passkey'}
-          </button>
-          <p className="hint">
-            This creates a Stellar smart wallet controlled only by your passkey. Testnet fees are paid for you.{' '}
-            <button type="button" className="linklike" onClick={() => setCreating(false)}>Back</button>
-          </p>
+        <form className="stack" style={{ ['--gap' as string]: '10px' }} onSubmit={create}>
+          <label>
+            {lang === 'es' ? 'Tu nombre, como aparecerá en tu lista de passkeys' : 'Your name, as it will appear in your passkey list'}
+            <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          </label>
+          <div className="row">
+            <button className="btn" disabled={w.busy || !name.trim()}>
+              {w.busy ? <span className="spin" /> : null} {lang === 'es' ? 'Crear passkey' : 'Create passkey'}
+            </button>
+            <button type="button" className="btn ghost" onClick={() => setCreating(false)}>{lang === 'es' ? 'Volver' : 'Back'}</button>
+          </div>
         </form>
       )}
-      <p className="hint or">
-        Have a Stellar wallet? <button className="linklike" disabled={w.busy} onClick={() => void w.connect()}>Connect Varial</button>
-      </p>
-      {w.error && <p className="error" role="alert">{w.error}</p>}
+      {w.busy && !creating && <p className="muted small"><span className="spin" /> {t('common.loading')}</p>}
+      {err && <p className="error small" role="alert">{err}</p>}
     </div>
   )
 }
