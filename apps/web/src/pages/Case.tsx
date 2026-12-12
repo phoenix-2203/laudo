@@ -1,3 +1,4 @@
+import { useWallet } from '../lib/useWallet'
 import { Buffer } from 'buffer'
 import type { ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -24,11 +25,18 @@ function SplitLine({ split, names }: { split: Map<string, number>; names: Map<st
 function Ribbon({ c, reg }: { c: LaudoCase; reg: Registration }) {
   const ev = Number(reg.terms.evidence_secs)
   const vo = Number(reg.terms.vote_secs)
-  const tail = (ev + vo) * 0.25
-  const total = ev + vo + tail
-  const now = Date.now() / 1000
-  const pos = Math.min(1, Math.max(0, (now - Number(c.opened_at)) / total))
-  const cols = `${ev}fr ${vo}fr ${tail}fr`
+  // Each stage gets at least a fifth of the bar so its label fits; the "now" marker
+  // is placed within the stage it falls in.
+  const raw = [ev, vo, (ev + vo) * 0.25]
+  const sum = raw.reduce((a, b) => a + b, 0)
+  const w = raw.map((x) => Math.max(x / sum, 0.2))
+  const ws = w.map((x) => x / w.reduce((a, b) => a + b, 0))
+  const t = Date.now() / 1000 - Number(c.opened_at)
+  const seg = t < ev ? 0 : t < ev + vo ? 1 : 2
+  const start = [0, ev, ev + vo][seg]
+  const within = Math.min(1, Math.max(0, (t - start) / raw[seg]))
+  const pos = ws.slice(0, seg).reduce((a, b) => a + b, 0) + ws[seg] * within
+  const cols = ws.map((x) => `${x}fr`).join(' ')
   return (
     <div className="ribbon" style={{ ['--cols' as string]: cols }}>
       {c.outcome.tag === 'Open' && <div className="now" style={{ left: `${pos * 100}%` }} />}
@@ -44,6 +52,7 @@ function Ribbon({ c, reg }: { c: LaudoCase; reg: Registration }) {
 
 export function CaseFile({ d, names, side }: { d: CaseData; names: Map<string, string>; side?: ReactNode }) {
   const { escrow: e, registration: reg, case: c } = d
+  const { address: me } = useWallet()
   const phase = phaseOf(d)
   const q = reg && c ? quorumSplit(reg, c) : null
   const decided = c && c.outcome.tag !== 'Open'
@@ -105,7 +114,7 @@ export function CaseFile({ d, names, side }: { d: CaseData; names: Map<string, s
             <p className="quiet" style={{ marginTop: 0, fontSize: 'var(--t-sm)' }}>Set {when(reg.registered_at)}. They cannot be changed.</p>
             <dl className="facts">
               <dt>Panel</dt>
-              <dd>{reg.terms.panel.map((a, i) => (<span key={a}>{i > 0 && ', '}<Address a={a} label={`member ${i + 1}`} /></span>))}</dd>
+              <dd>{reg.terms.panel.map((a, i) => (<span key={a}>{i > 0 && ', '}<Address a={a} label={a === me ? `member ${i + 1} (you)` : `member ${i + 1}`} /></span>))}</dd>
               <dt>Decision</dt><dd>{reg.terms.quorum} matching votes of {reg.terms.panel.length}</dd>
               <dt>Evidence window</dt><dd>{duration(reg.terms.evidence_secs)} from the case opening</dd>
               <dt>Voting window</dt><dd>{duration(reg.terms.vote_secs)} after evidence closes</dd>
@@ -212,7 +221,8 @@ export function CasePage() {
   const [params, setParams] = useSearchParams()
   const sampleState = params.get('state') === 'voting' ? 'voting' : 'awarded'
   const { d, err, reload } = useCase(escrow, sampleState)
-  const names = useRoles(d)
+  const { address: me } = useWallet()
+  const names = useRoles(d, me)
 
   if (err) return <section className="paper"><h2>Case file</h2><p className="error">{err}</p></section>
   if (!d) return <section className="paper"><p className="quiet">Reading the escrow…</p></section>

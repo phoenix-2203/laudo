@@ -14,7 +14,7 @@ export interface CaseData {
   sample: boolean
 }
 
-export function useRoles(d: CaseData | null) {
+export function useRoles(d: CaseData | null, me = '') {
   return useMemo(() => {
     const names = new Map<string, string>()
     if (!d) return names
@@ -23,8 +23,9 @@ export function useRoles(d: CaseData | null) {
     e.serviceProviders.forEach((a, i) => names.set(a, e.serviceProviders.length > 1 ? `Provider ${i + 1}` : 'Provider'))
     if (!names.has(e.receiver)) names.set(e.receiver, 'Receiver')
     d.registration?.terms.panel.forEach((a, i) => names.set(a, `Panel member ${i + 1}`))
+    if (me && names.has(me)) names.set(me, `${names.get(me)} (you)`)
     return names
-  }, [d])
+  }, [d, me])
 }
 
 export function useCase(escrowId: string, sampleState: 'voting' | 'awarded') {
