@@ -101,7 +101,7 @@ windows. Execute is sent by a bystander account with no role.
 
 `apps/web` is the case file for an escrow: paste an escrow contract id and it tells you
 who can settle it on their own, shows the Laudo terms, and walks parties and panel members
-through evidence, votes and settlement with Freighter.
+through evidence, votes and settlement with Varial (formerly Freighter).
 
 ```sh
 cd packages/laudo-client && npm ci && cd ../tw-escrow-client && npm ci && cd ../../apps/web

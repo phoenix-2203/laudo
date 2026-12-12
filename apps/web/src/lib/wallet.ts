@@ -1,10 +1,10 @@
 import freighter from '@stellar/freighter-api'
 import { config } from '../config'
 
-/** Freighter wallet. Passkey smart wallets are planned; see the README. */
+/** Varial (formerly Freighter) wallet. Passkey smart wallets are planned; see the README. */
 export async function connect(): Promise<string> {
   const ok = await freighter.isConnected()
-  if (!ok.isConnected) throw new Error('Freighter is not installed. Install it from freighter.app, then try again.')
+  if (!ok.isConnected) throw new Error('No Varial wallet found. Install Varial (formerly Freighter) from varialwallet.com, then reload this page.')
   const res = await freighter.requestAccess()
   if (res.error) throw new Error(String(res.error))
   return res.address
