@@ -35,6 +35,15 @@ run with `SILENT=1 LAUDO_ID=CDGW… ASSET=xlm`.
 
 The money does not stay locked when the panel goes quiet.
 
+## A real wallet casts the deciding vote, from the web app
+
+12 Dec 2026. `scripts/demo-case.sh` put a person's Varial wallet on a 3-member panel
+([escrow CCSBO7OGQDAZ7WSJ3UG36F2EES6M4IFMLFNXCKCEB4C7BJA5C4XYCZWF](https://stellar.expert/explorer/testnet/contract/CCSBO7OGQDAZ7WSJ3UG36F2EES6M4IFMLFNXCKCEB4C7BJA5C4XYCZWF),
+[case file](https://phoenix-2203.github.io/laudo/#/case/CCSBO7OGQDAZ7WSJ3UG36F2EES6M4IFMLFNXCKCEB4C7BJA5C4XYCZWF)).
+One member had voted 70/30. The person connected Varial on the live site, cast the
+matching vote, and pressed Settle the case, signing both in Varial. Outcome
+`PanelDecision`: 7 XLM to the provider, 3 XLM to the client, before the 0.3% fee.
+
 ## The same escrow today, with ordinary resolvers
 
 An escrow with three resolver keys is [funded](https://stellar.expert/explorer/testnet/tx/a13cc63f029ae00029740be2825a6392cac57a6951c6250c08141892892eff0a) and [disputed](https://stellar.expert/explorer/testnet/tx/fe5ea1d50bdd57ec79dc15c2582011eacc769eafae0ea65c32d5d120db52b430).
