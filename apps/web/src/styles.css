@@ -235,3 +235,15 @@ input:focus { border-color: var(--ink); }
 
 pre.cmd { background: var(--paper-2); padding: 0.9rem 1rem; border-radius: 4px; overflow-x: auto; font-size: var(--t-sm); line-height: 1.6; }
 .paper code { font-size: 0.92em; background: var(--paper-2); padding: 0.05em 0.3em; border-radius: 3px; }
+
+/* Sign in: passkey first, Varial second */
+.signin form { display: grid; gap: 0.45rem; }
+.signin form label { font-size: var(--t-sm); color: var(--ink); }
+.signin form input { font: inherit; padding: 0.55rem 0.65rem; border: 1px solid var(--rule); border-radius: 2px; background: #fff; color: var(--ink); }
+.signin .btn { width: 100%; }
+.signin .or { border-top: 1px solid var(--rule); padding-top: 0.6rem; margin-top: 0.8rem; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.linklike[disabled] { opacity: 0.5; cursor: not-allowed; }
+.signin-menu { position: relative; }
+.signin-pop { position: absolute; right: 0; top: calc(100% + 0.5rem); width: min(320px, 90vw); background: var(--paper); color: var(--ink); padding: 1rem; border-radius: 2px; box-shadow: 0 12px 32px rgba(10, 22, 16, 0.35); z-index: 20; }
+.pk-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--brass); margin-right: 0.45rem; vertical-align: 0.1em; }

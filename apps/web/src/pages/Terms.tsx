@@ -5,7 +5,7 @@ import { Address } from '../components/Address'
 import { config } from '../config'
 import { explain } from '../lib/errors'
 import { amount } from '../lib/format'
-import { getEscrow, getLaudoState, isValidContractId, laudo, tokenBalance, tokenSymbol, type EscrowView } from '../lib/stellar'
+import { getEscrow, getLaudoState, isValidContractId, tokenBalance, tokenSymbol, type EscrowView } from '../lib/stellar'
 import { useWallet } from '../lib/useWallet'
 import { SAMPLE, sampleCase } from '../lib/sample'
 
@@ -92,14 +92,14 @@ export function TermsPage() {
     try {
       const default_split = new Map<string, number>()
       parties.forEach((p, i) => default_split.set(p, def[i] * 100))
-      const tx = await laudo(w.address).register({
+      const tx = await (await w.client()).register({
         escrow: loaded.escrow.id,
         terms: { panel: members, quorum: q, evidence_secs: BigInt(evSecs), vote_secs: BigInt(voSecs), default_split: sortedByAddress(default_split) },
       })
       const r = tx.result as { isErr?: () => boolean; unwrapErr?: () => unknown }
       if (r?.isErr?.()) throw r.unwrapErr!()
-      const sent = await tx.signAndSend()
-      setMsg({ ok: true, text: 'Terms set. They can no longer change.', hash: sent.sendTransactionResponse?.hash })
+      const hash = await w.send(tx)
+      setMsg({ ok: true, text: 'Terms set. They can no longer change.', hash })
       setLoaded({ ...loaded, hasTerms: true })
     } catch (err) {
       setMsg({ ok: false, text: explain(err) })

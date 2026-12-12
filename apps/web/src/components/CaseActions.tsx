@@ -5,8 +5,8 @@ import type { contract } from '@laudo/client'
 import { config } from '../config'
 import { explain } from '../lib/errors'
 import { sha256Hex } from '../lib/format'
-import { laudo } from '../lib/stellar'
 import { useWallet } from '../lib/useWallet'
+import { SignIn } from './SignIn'
 import { phaseOf, quorumSplit, type CaseData } from '../lib/case'
 
 type Msg = { ok: boolean; text: string; hash?: string } | null
@@ -25,15 +25,15 @@ export function CaseActions({ d, names, onDone }: { d: CaseData; names: Map<stri
   const q = reg && c ? quorumSplit(reg, c) : null
   const canSettle = !!c && c.outcome.tag === 'Open' && (phase === 'overdue' || !!q)
 
-  async function run(label: string, build: () => Promise<contract.AssembledTransaction<unknown>>) {
+  async function run(label: string, build: (l: Awaited<ReturnType<typeof w.client>>) => Promise<contract.AssembledTransaction<unknown>>) {
     setBusy(label)
     setMsg(null)
     try {
-      const tx = await build()
+      const tx = await build(await w.client())
       const r = tx.result as { isErr?: () => boolean; unwrapErr?: () => unknown } | undefined
       if (r?.isErr?.()) throw r.unwrapErr!()
-      const sent = await tx.signAndSend()
-      setMsg({ ok: true, text: `${label}: done.`, hash: sent.sendTransactionResponse?.hash })
+      const hash = await w.send(tx)
+      setMsg({ ok: true, text: `${label}: done.`, hash })
       onDone()
     } catch (e) {
       setMsg({ ok: false, text: explain(e) })
@@ -57,10 +57,10 @@ export function CaseActions({ d, names, onDone }: { d: CaseData; names: Map<stri
     <>
       <div className="card">
         <h3>Your role</h3>
-        {me ? <p>You are {role} on this case.</p> : (
+        {me ? <p>You are {role} on this case{w.kind === 'passkey' ? ', signed in with a passkey' : ''}.</p> : (
           <>
-            <p>Connect a wallet to act on this case. Anyone can open a ready case or settle it; only parties file evidence and only panel members vote.</p>
-            <button className="btn" onClick={w.connect}>Connect wallet</button>
+            <p>Sign in to act on this case. Anyone can open a ready case or settle it; only parties file evidence and only panel members vote.</p>
+            <SignIn />
           </>
         )}
       </div>
@@ -69,24 +69,24 @@ export function CaseActions({ d, names, onDone }: { d: CaseData; names: Map<stri
         <div className="card">
           <h3>Open the case</h3>
           <p>Starts the evidence window. Anyone can do this.</p>
-          <button className="btn seal" disabled={!!busy} onClick={() => run('Case opened', () => laudo(me).open_case({ escrow: d.escrow.id }))}>
+          <button className="btn seal" disabled={!!busy} onClick={() => run('Case opened', (l) => l.open_case({ escrow: d.escrow.id }))}>
             {busy ? 'Waiting for your wallet…' : 'Open the case'}
           </button>
         </div>
       )}
 
-      {me && phase === 'evidence' && isParty && <EvidenceForm busy={busy} onSubmit={(uri, sha) => run('Evidence filed', () => laudo(me).file_evidence({ escrow: d.escrow.id, party: me, uri, sha256: sha }))} />}
+      {me && phase === 'evidence' && isParty && <EvidenceForm busy={busy} onSubmit={(uri, sha) => run('Evidence filed', (l) => l.file_evidence({ escrow: d.escrow.id, party: me, uri, sha256: sha }))} />}
 
       {me && phase === 'voting' && isPanel && !voted && reg && (
         <VoteForm parties={reg.parties} names={names} busy={busy}
-          onSubmit={(split, reason) => run('Vote recorded', () => laudo(me).vote({ escrow: d.escrow.id, member: me, split: sortedByAddress(split), reason_uri: reason }))} />
+          onSubmit={(split, reason) => run('Vote recorded', (l) => l.vote({ escrow: d.escrow.id, member: me, split: sortedByAddress(split), reason_uri: reason }))} />
       )}
 
       {me && canSettle && (
         <div className="card">
           <h3>Settle the case</h3>
           <p>{q ? 'A quorum has voted. Settling pays its split.' : 'Voting closed without a quorum. Settling pays the default split.'} Anyone can do this; nobody's key decides the payout.</p>
-          <button className="btn seal" disabled={!!busy} onClick={() => run('Case settled', () => laudo(me).execute({ escrow: d.escrow.id }))}>
+          <button className="btn seal" disabled={!!busy} onClick={() => run('Case settled', (l) => l.execute({ escrow: d.escrow.id }))}>
             {busy ? 'Waiting for your wallet…' : 'Settle the case'}
           </button>
         </div>
