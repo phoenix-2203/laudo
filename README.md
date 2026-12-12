@@ -113,9 +113,10 @@ npm test                         # quorum rule, case phases, risk check, formatt
 Without `VITE_LAUDO_ID` the app still runs: the checker, the sample case
 (`#/case/sample`), the terms builder and the attack lab work with sample data.
 
-To publish it on GitHub Pages: Settings > Pages > Source: GitHub Actions, add the repo
-variable `LAUDO_ID`, then run the `pages` workflow. Set `PAGES_ENABLED=true` to redeploy
-on every push.
+The `pages` workflow publishes it to GitHub Pages on every push to the web app, pointed at
+the testnet Laudo in [docs/testnet-run.md](docs/testnet-run.md). Pages must be switched on once:
+Settings > Pages > Source: GitHub Actions. Set the repo variable `LAUDO_ID` to point at another
+deployment.
 
 ## Security model
 
