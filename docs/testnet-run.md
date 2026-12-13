@@ -1,4 +1,11 @@
-# Laudo 2 on testnet, 12 Dec 2026
+# Laudo 2 on testnet
+
+The website's Try it live, run on the live site with a passkey on 13 Dec 2026, ending all three ways:
+[panel](runs/try-live-panel-2026-12-13.json), [settle](runs/try-live-settle-2026-12-13.json),
+[silence](runs/try-live-silence-2026-12-13.json). Every listed transaction is checked by
+`scripts/testnet/judge-check.mjs`.
+
+## All four Trustless Work builds, 12 Dec 2026
 
 `node scripts/testnet/laudo2.mjs` against all four Trustless Work escrow builds, in
 testnet XLM. Laudo: [CASDIJ…2R65](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65), deployed with Trustless Work's testnet fee
@@ -31,6 +38,10 @@ together. Full record: [laudo2-testnet-2026-12-12.json](runs/laudo2-testnet-2026
 ---
 
 # Laudo 1 on testnet, 11–12 Dec 2026
+
+The first version of the contract. Its scripts (`testnet-e2e.sh`, `demo-case.sh`, `passkey-e2e.py`) were retired in
+commit `ffa9954`; Laudo 2 runs with `scripts/testnet/laudo2.mjs` and `scripts/e2e/try-live.py`. The records below stay
+as history.
 
 The first version of Laudo (single-release escrows only, no sealed offers).
 
