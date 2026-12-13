@@ -37,7 +37,7 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_NETWORK: testnet
-          VITE_LAUDO_ID: ${{ vars.LAUDO_ID || 'CDGWGJGBXSMWKO3KBWKAAFDYZNKV2B7YNR3BISIKHNMEH6R5YWXCKWR3' }}
+          VITE_LAUDO_ID: ${{ vars.LAUDO_ID || 'CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist

@@ -1,0 +1,23 @@
+{
+  "network": "testnet",
+  "app": "http://localhost:4173/",
+  "ending": "settle",
+  "outcome": "Settled between you",
+  "at": "2026-12-13T22:14:44+00:00",
+  "escrow": "CCNUAKYFKAZ5Q6HYQUUTJF2GDH2SZF6FUMSI2BAFPGFOUU4N3MTYT6AP",
+  "passkeyWallet": "CAM4F2FDRZU4AXGTVNK7BC664YRNWIJ43WEFDY54C6D5Y3PVUBUAXMAA",
+  "txs": {
+    "accounts": "4dc524578fd4f1de5bc5b6cc8784496b581701c827d71c07c4e6c68b01ecf991",
+    "deploy": "a587d3458b922e287be98e9119528bab07e12e6ee94fe3b495e1675a67e5b96e",
+    "init": "136e3e7cb06370717e747bd18b23a937da8152635bbbd0fb800fcdbbe5dfd293",
+    "terms": "b756ccf16070c1510143ba86d43aef81c7d278d563370ae435257b1fb4151137",
+    "fund": "9a726d1438af9db0a53fd0488c536499e0174c46c551ee69ab418e606b903b8b",
+    "dispute": "e5154039482e9973ee8d75b4a0a742542b6fd9672cb9851c61a1f1d22e12e751",
+    "open": "490459569dec03c60cb74bec3ecafe3f1ad0aa6b98f5c93be0f603547815ad6e",
+    "sealClient0": "f627b32a101997998a2bf76fc38dcf11de5567acf3964d1fe997872849c5bdbf",
+    "sealYou0": "196ee5604e7330f13e84458794611582bd7a29d4d5c0aafd00243cd10d8579ee",
+    "revealClient0": "b12bbaa265f3df5ad018a503759fb462534ebb637295893bbf0b3779ce661927",
+    "revealYou0": "a42e46893d72c345e5539ff983dd1b34df2d08d604718d95feeec0a13a367127"
+  },
+  "pageErrors": []
+}
