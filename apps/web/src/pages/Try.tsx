@@ -148,7 +148,7 @@ export function TryPage() {
           )}
         </aside>
 
-        <section className="panel" aria-live="polite">
+        <section className="panel" aria-live="polite" data-run={demo ? JSON.stringify({ escrow: demo.escrow, judge: w.address, txs: demo.txs }) : undefined}>
           {!w.address && (
             <>
               <h3 style={{ marginBottom: 16 }}>{t('try.who')}</h3>
