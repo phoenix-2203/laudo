@@ -57,7 +57,7 @@ export function AwardPage() {
         <Link to={`/case/${net}/${escrow}/${m}`}>← {es ? 'Volver al caso' : 'Back to the case'}</Link>
         <button className="btn ghost small" onClick={() => window.print()}>{t('award.print')}</button>
       </div>
-      <article className="award" style={{ ['--mark-gap' as string]: '#f3eef8' }}>
+      <article className="award">
         <div className="mark-row"><Mark size={48} /></div>
         <h1>{t('award.title')}</h1>
         <p className="sub">{es ? 'Caso' : 'Case'} {short(escrow, 6)}{e.multi ? ` · ${es ? 'hito' : 'milestone'} ${m + 1}` : ''} · Stellar {net}</p>
