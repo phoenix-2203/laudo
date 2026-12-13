@@ -63,7 +63,7 @@ export function Home() {
       <div className="wrap">
         <section className="hero">
           <div>
-            <h1>{t('home.h1')}</h1>
+            <h1>{(() => { const [a, ...b] = t('home.h1').split('. '); return <>{a}.<br /><em className="h1-alt">{b.join('. ')}</em></> })()}</h1>
             <p className="lede">{t('home.lede')}</p>
             <div className="row">
               <Link className="btn" to="/try">{t('home.try')}</Link>

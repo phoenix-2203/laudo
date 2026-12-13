@@ -331,3 +331,7 @@ pre.code .c { color: var(--muted); }
 .sources { font-size: 0.85rem; color: var(--muted); padding-left: 20px; }
 .sources li { margin: 6px 0; }
 .sources a { color: var(--muted); }
+.h1-alt { font-style: italic; color: var(--lavender); }
+.hero h1 { max-width: none; font-size: clamp(2.3rem, 4.3vw, 3.7rem); }
+.hero { grid-template-columns: 1.25fr 1fr; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
