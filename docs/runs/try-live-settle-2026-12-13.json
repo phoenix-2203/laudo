@@ -1,23 +1,23 @@
 {
   "network": "testnet",
-  "app": "http://localhost:4173/",
+  "app": "https://phoenix-2203.github.io/laudo/",
   "ending": "settle",
   "outcome": "Settled between you",
-  "at": "2026-12-13T22:14:44+00:00",
-  "escrow": "CCNUAKYFKAZ5Q6HYQUUTJF2GDH2SZF6FUMSI2BAFPGFOUU4N3MTYT6AP",
-  "passkeyWallet": "CAM4F2FDRZU4AXGTVNK7BC664YRNWIJ43WEFDY54C6D5Y3PVUBUAXMAA",
+  "at": "2026-12-13T22:32:24+00:00",
+  "escrow": "CAFDMLOD3R722XQBQINULM3N6XTKSLT475THIII6ZD2IQXMBGVEO4GBI",
+  "passkeyWallet": "CBV6FAUNXGPFDRJ5Z7XP6WMWG6MEKEFHB5WQ2NVNAVOOX2K7OKEUMO6G",
   "txs": {
-    "accounts": "4dc524578fd4f1de5bc5b6cc8784496b581701c827d71c07c4e6c68b01ecf991",
-    "deploy": "a587d3458b922e287be98e9119528bab07e12e6ee94fe3b495e1675a67e5b96e",
-    "init": "136e3e7cb06370717e747bd18b23a937da8152635bbbd0fb800fcdbbe5dfd293",
-    "terms": "b756ccf16070c1510143ba86d43aef81c7d278d563370ae435257b1fb4151137",
-    "fund": "9a726d1438af9db0a53fd0488c536499e0174c46c551ee69ab418e606b903b8b",
-    "dispute": "e5154039482e9973ee8d75b4a0a742542b6fd9672cb9851c61a1f1d22e12e751",
-    "open": "490459569dec03c60cb74bec3ecafe3f1ad0aa6b98f5c93be0f603547815ad6e",
-    "sealClient0": "f627b32a101997998a2bf76fc38dcf11de5567acf3964d1fe997872849c5bdbf",
-    "sealYou0": "196ee5604e7330f13e84458794611582bd7a29d4d5c0aafd00243cd10d8579ee",
-    "revealClient0": "b12bbaa265f3df5ad018a503759fb462534ebb637295893bbf0b3779ce661927",
-    "revealYou0": "a42e46893d72c345e5539ff983dd1b34df2d08d604718d95feeec0a13a367127"
+    "accounts": "8eeaca32c00fc18b10f3d2e1fc03db34af471b774a32674060a9c6bc4d9e204f",
+    "deploy": "1ce7b10e76e38a59526cfa6e36313471ec3e18ea7f30c713a1ae7d4b73323145",
+    "init": "dc074db0824bca14162ebb803aaa0d68782d1cf0f0234bc2e84d10142904987c",
+    "terms": "1f79f5f7b8d7ec4cf3210a760087039c61247229b5241ad59c565b00cc7ee986",
+    "fund": "5fa58c612b7849607d6d6ece506547c166cf6e0c0fddcf692cbc0785a89e052f",
+    "dispute": "8c79141663e04830c91752110dbea25500a97f2f04bec4820bf0565c3e284fa3",
+    "open": "af5b53049d835be22811b8f611a3a0c4ec67c8261452b99351f5699b45d2809e",
+    "sealClient0": "73ea5913606fe1044565cd6c49d6a88138883d2743678d077c9cf77dd8d37b56",
+    "sealYou0": "62bdf9678b8dcc61d4e8b326db4e88c467834c66c6b9780128c361ef1d694829",
+    "revealClient0": "f805ea6ead1ad290a487ff15ee062099a6a4b1b44b559bf9cdf8ddaaf401e9c3",
+    "revealYou0": "e04ee4880d6e7514993ff57d29df22632af98cbb1d0cb9472e79ee7c1f9df52a"
   },
   "pageErrors": []
 }

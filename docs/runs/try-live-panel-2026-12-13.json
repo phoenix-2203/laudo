@@ -1,0 +1,28 @@
+{
+  "network": "testnet",
+  "app": "https://phoenix-2203.github.io/laudo/",
+  "ending": "panel",
+  "outcome": "The panel decided",
+  "at": "2026-12-13T22:31:09+00:00",
+  "escrow": "CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL",
+  "passkeyWallet": "CDR3UNERX4SH6ZYTTXOLWJDR5BJELHNZMJS5T37LE4R5JGZ7ME6TUDCO",
+  "txs": {
+    "accounts": "f31297f4450a22decfb023847151cba7273d0608e8f1d4f6ede76c27a50ca209",
+    "deploy": "87130aec9a9345606aed33a8c566f597ba208dbc3a43d5c1a55f306ebaf6c9df",
+    "init": "59f1a52671382c9c4b353f3c609d1dff943fd51e15faad588d6ef270e2a75a7b",
+    "terms": "31e7e0da3cab7229332147f0913bc6d1da027b5d8e7a725a4bde4bb3b82e3353",
+    "fund": "8a5960ac863271f44a1c17acc03fb5225bae992f5717044ece0698d5984672da",
+    "dispute": "a82d49536fd00fd4e856c55dca80e71fe9778970005fbe29872b4e4cefaf6f27",
+    "open": "6d33415de037b7e538bf571967f31433652c922227d90bf13c5cc208456e71a8",
+    "sealClient0": "6c4805653345105ea82b296fc2394df547ab64d9a42a615bca900ea32ca8813b",
+    "sealYou0": "1178199b735ca074d790eaff3172291d2ff7defa216a24e08a775df9c09bd905",
+    "revealClient0": "2c6b469f068bbe98b5458d5c12a1843b9db7af102a4510b4a57a5d0124cf4dc6",
+    "revealYou0": "5f2d6d1c78c516400d3b611c294d4ceebaed713dce12cb5fcfbd9235bf142ea1",
+    "evidenceClient": "63f439f9b427b25d9e11863aa87096260cc402a53a79d021c72be1bbc169540e",
+    "evidenceYou": "722edd2e2acc1fc907262d8cc41fb38466321edc0f90a1b745954369d2e4d2e9",
+    "vote1": "907e92c66998eb9d1225b8044b72798e7858ef966b69db1b7928da4ec96ba596",
+    "vote3": "848f9af139411a522f582a2b2a65fb7e9dc16ef8a57a2fdeb5c795ed8a4616da",
+    "execute": "ac860639b0085d5c79ca4a88e26debfa078a7e1361367dcd6d557b27cd033ee8"
+  },
+  "pageErrors": []
+}

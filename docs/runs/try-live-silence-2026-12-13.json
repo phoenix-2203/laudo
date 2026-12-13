@@ -1,0 +1,20 @@
+{
+  "network": "testnet",
+  "app": "https://phoenix-2203.github.io/laudo/",
+  "ending": "silence",
+  "outcome": "The default split was paid",
+  "at": "2026-12-13T22:35:24+00:00",
+  "escrow": "CDS7I3PTBIJSCZBEYKBYAYDOMD6Q6MJNNVJOLQ6SUHVWPW72BJKFS6UX",
+  "passkeyWallet": "CDRUKAADLBNT3A7TUDDGBZ2CWPTGCHW5B2FSOGDWTGVEJH7LZQSOSTZQ",
+  "txs": {
+    "accounts": "422b8ace64440729ee11bbdf10cbeaac6fe1e69a8e883ecb4327f0af0fc29a42",
+    "deploy": "3b0988510d8b7b5d33464130421f6a9173ab36f9a5cd1bc237f5982b10c2b4c0",
+    "init": "1e60feaeb307dd139c108fbf5560197272cac81510c872b0f8286ba3395ef3bf",
+    "terms": "262cd899cf48719fef2c748e89e50584cc98e679c57ebea662ae2c70300126b3",
+    "fund": "7d9222c5f5d9e8fbd005128aeb2fffc0ad5375169513abc152edf6292866a692",
+    "dispute": "1e18bb02052358947ac77e6fa480d45401df38f55a8da9b7635b5c2cff8588b0",
+    "open": "9bf3c577d234ce97304928bcd9828adcb513946832b5c8244a0cd3f4a447c6e4",
+    "execute": "fec0a7c1a777202cc1d455d6a7e8dddb257d0fe51d48afa74e2c20e358e09ae3"
+  },
+  "pageErrors": []
+}

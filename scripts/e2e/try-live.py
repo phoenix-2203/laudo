@@ -54,7 +54,12 @@ def main():
         shot("1-ready")
 
         page.get_by_role("button", name="Set up the escrow").click()
-        page.get_by_text("How should this end?").wait_for(timeout=300_000)
+        try:
+            page.get_by_text("How should this end?").wait_for(timeout=300_000)
+        except Exception:
+            done_steps = page.locator(".timeline li.done").count()
+            print(f"setup stopped after {done_steps} of 7 steps; the page says:", panel.inner_text()[:600], errors[-3:], sep="\n")
+            raise
         print(f"escrow set up ({time.time() - t0:.0f} s)", flush=True)
         shot("2-choose")
 
