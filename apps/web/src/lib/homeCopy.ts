@@ -2,7 +2,7 @@
 
 export const SOURCES = [
   { id: 'fu', label: 'Freelancers Union, nonpayment survey of 5,358 freelancers', url: 'https://blog.freelancersunion.org/2015/12/10/costs-nonpayment/' },
-  { id: 'upwork', label: 'Upwork arbitration: $291 per party, $875 in total (Upwork Community, staff answer)', url: 'https://community.upwork.com/t5/Freelancers/Deleted/m-p/756288' },
+  { id: 'upwork', label: 'A big freelance platform\'s arbitration fee: $291 per party, $875 in total (its community forum, staff answer)', url: 'https://community.upwork.com/t5/Freelancers/Deleted/m-p/756288' },
   { id: 'ebay', label: 'Colin Rule, eBay/PayPal ODR: 60 million disputes a year, 90% resolved by software', url: 'https://archives.gov/files/ogis/events-presentations/acus-colin.pdf' },
   { id: 'cyber', label: 'Cybersettle double-blind bidding, used in 200,000+ disputes (CB Insights)', url: 'https://www.cbinsights.com/investor/cybersettlecom' },
   { id: 'tw', label: 'Trustless Work: 1,200+ mainnet escrows by September 2026 (Circle partner directory)', url: 'https://partners.circle.com/partner/trustless-work' },
@@ -19,7 +19,7 @@ const l = (en: string, es: string): L => ({ en, es })
 export const C = {
   stats: [
     { n: '$6,000', src: 'fu' as SourceId, t: l('lost each year by the average unpaid freelancer, 13% of income', 'pierde al año el freelancer promedio impago, el 13% de sus ingresos') },
-    { n: '$291', src: 'upwork' as SourceId, t: l('each side pays to take an Upwork dispute to arbitration', 'paga cada parte para llevar una disputa de Upwork a arbitraje') },
+    { n: '$291', src: 'upwork' as SourceId, t: l('each side pays to take a dispute to arbitration on a big freelance platform', 'paga cada parte para llevar una disputa a arbitraje en una gran plataforma de freelancers') },
     { n: '90%', src: 'ebay' as SourceId, t: l('of eBay’s 60M yearly disputes end without a human deciding', 'de las 60 M de disputas anuales de eBay terminan sin que decida una persona') },
     { n: '1,200+', src: 'tw' as SourceId, t: l('Trustless Work escrows on Stellar mainnet', 'escrows de Trustless Work en mainnet de Stellar') },
   ],
@@ -41,8 +41,8 @@ export const C = {
     {
       h: l('Fighting costs more than the job', 'Pelear cuesta más que el trabajo'),
       p: l(
-        'On Upwork, arbitration costs $875, split three ways. A freelancer owed $100 has to put in $291 to be heard. Most small disputes are simply dropped, and the client keeps the escrow.',
-        'En Upwork, el arbitraje cuesta 875 dólares, divididos en tres. Un freelancer al que le deben 100 dólares tiene que poner 291 para ser escuchado. La mayoría de las disputas pequeñas se abandonan, y el cliente se queda con el escrow.',
+        'On a big freelance platform, arbitration costs $875, split three ways. A freelancer owed $100 has to put in $291 to be heard. Most small disputes are simply dropped, and the client keeps the escrow.',
+        'En una gran plataforma de freelancers, el arbitraje cuesta 875 dólares, divididos en tres. Un freelancer al que le deben 100 dólares tiene que poner 291 para ser escuchado. La mayoría de las disputas pequeñas se abandonan, y el cliente se queda con el escrow.',
       ),
       src: ['upwork'] as SourceId[],
     },
@@ -100,7 +100,7 @@ export const C = {
   cmpCols: [l('Laudo', 'Laudo'), l('One resolver key', 'Una llave resolvedora'), l('Platform arbitration', 'Arbitraje de plataforma')],
   cmpRows: [
     { k: l('Who decides', 'Quién decide'), v: [l('The two sides, or a panel both signed for', 'Las partes, o un panel que ambas firmaron'), l('Whoever holds the key', 'Quien tenga la llave'), l('An outside arbitrator', 'Un árbitro externo')] },
-    { k: l('Cost to be heard', 'Costo para ser escuchado'), v: [l('Network fees, under a cent', 'Comisiones de red, menos de un centavo'), l('Free', 'Gratis'), l('$291 per side on Upwork', '291 dólares por parte en Upwork')] },
+    { k: l('Cost to be heard', 'Costo para ser escuchado'), v: [l('Network fees, under a cent', 'Comisiones de red, menos de un centavo'), l('Free', 'Gratis'), l('$291 per side on a big freelance platform', '291 dólares por parte en una gran plataforma de freelancers')] },
     { k: l('If nobody acts', 'Si nadie actúa'), v: [l('Default split after the deadline', 'Reparto por defecto al vencer el plazo'), l('Funds stay frozen', 'Los fondos quedan congelados'), l('The escrow goes back to the client', 'El escrow vuelve al cliente')] },
     { k: l('If the key leaks', 'Si se filtra la llave'), v: [l('No key to leak: it’s a contract', 'No hay llave que filtrar: es un contrato'), l('Every escrow it resolves is at risk', 'Todo escrow que resuelve está en riesgo'), l('Not applicable', 'No aplica')] },
     { k: l('Private settlement first', 'Acuerdo privado primero'), v: [l('Yes, sealed offers', 'Sí, ofertas selladas'), l('No', 'No'), l('Mediation, then arbitration', 'Mediación, luego arbitraje')] },
