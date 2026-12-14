@@ -78,7 +78,7 @@ export function TryPage() {
   // Coming back to a saved run: read where the case is now and pick up anything that was running.
   useEffect(() => {
     const d = saved?.demo
-    if (!d?.escrow) return
+    if (!saved || !d?.escrow) return
     void (async () => {
       const s = await getLaudoState('testnet', d.escrow).catch(() => null)
       if (s?.case && s.case.outcome !== 'Open') return run('resume', () => finish(d))
