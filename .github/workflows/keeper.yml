@@ -1,8 +1,10 @@
 name: keeper
 
-# Closes Laudo cases on testnet once they are ready (quorum reached or voting window passed).
+# Closes Laudo cases on testnet once they are ready (quorum reached or voting window passed),
+# and keeps the index of every case on the `data` branch (cases.json), which History reads.
 # Anyone may call Laudo's `execute`; this just makes sure someone does.
-# It uses no secrets: each run makes a throwaway testnet account with Friendbot to pay fees.
+# It uses no secrets: each run makes a throwaway testnet account with Friendbot to pay fees,
+# and commits with the workflow's own token, only when a case is added or closes.
 
 on:
   schedule:
@@ -13,7 +15,7 @@ on:
     paths: ['scripts/testnet/keeper.mjs', '.github/workflows/keeper.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: keeper
@@ -23,27 +25,29 @@ jobs:
   keep:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: scripts/testnet
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: data
+          path: data
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: scripts/testnet/package-lock.json
       - run: npm ci
-      # Cases the keeper has seen stay in this file between runs, so a case with a voting
-      # window longer than the RPC's event history is still closed on time.
-      - uses: actions/cache/restore@v4
-        with:
-          path: scripts/testnet/keeper-cases.json
-          key: keeper-cases-${{ github.run_id }}
-          restore-keys: keeper-cases-
+        working-directory: scripts/testnet
       - run: node keeper.mjs
-      - uses: actions/cache/save@v4
-        if: always()
-        with:
-          path: scripts/testnet/keeper-cases.json
-          key: keeper-cases-${{ github.run_id }}
+        working-directory: scripts/testnet
+        env:
+          KEEPER_STATE: ${{ github.workspace }}/data/cases.json
+      - name: Save the index if it changed
+        working-directory: data
+        run: |
+          if git diff --quiet; then echo "Index unchanged"; exit 0; fi
+          n=$(node -p "require('./cases.json').cases.length")
+          git config user.name "laudo-keeper[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Case index: $n cases"
+          git push -q origin HEAD:data
