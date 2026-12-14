@@ -18,18 +18,18 @@ llave puede mover el dinero sola, el escrow nunca queda congelado y el código d
 
 *Laudo* es la decisión de un tribunal arbitral: un laudo arbitral.
 
-- **Pruébalo en vivo, unos 3 minutos, sin billetera:** https://laudo-beta.vercel.app/#/try (también en
+- **Pruébalo en vivo, unos 3 minutos, sin billetera:** https://uselaudo.vercel.app/#/try (también en
   https://phoenix-2203.github.io/laudo/#/try). Entra con una passkey y corre un caso real en Stellar testnet, con
   cualquiera de los tres finales; el relayer de Laudo paga las comisiones.
 - **Video demo (2:45):** el enlace se agrega al subirlo.
 - **Verifica cada afirmación con un comando** (solo lectura, sin billetera, unos 20 segundos):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
-- **Todos los casos hasta ahora:** el [Historial](https://phoenix-2203.github.io/laudo/#/history) lista cada caso de Laudo en
+- **Todos los casos hasta ahora:** el [Historial](https://uselaudo.vercel.app/#/history) lista cada caso de Laudo en
   testnet, leído de la cadena, con su resultado, su reparto y un filtro por billetera. El keeper guarda un índice de cada
   caso en la rama [`data`](https://github.com/phoenix-2203/laudo/blob/data/cases.json), así que ninguno desaparece tras la semana de eventos de testnet.
 - **Un caso real, cada transacción enlazada:** [el caso de una billetera con passkey, decidido por el panel](#un-caso-real-paso-a-paso)
 - **Registros de ejecución:** [`docs/runs/`](docs/runs/): los tres finales desde el sitio en vivo, y las cuatro versiones de escrow de Trustless Work.
-- **Para desarrolladores:** [Agrega Laudo a tus escrows](https://phoenix-2203.github.io/laudo/#/builders), un cambio de una línea,
+- **Para desarrolladores:** [Agrega Laudo a tus escrows](https://uselaudo.vercel.app/#/builders), un cambio de una línea,
   con paneles que puedes guardar y compartir.
 - **El keeper:** una tarea programada que cierra cada caso listo en testnet cada 10 minutos
   ([ejecuciones](https://github.com/phoenix-2203/laudo/actions/workflows/keeper.yml)).
@@ -137,7 +137,7 @@ Un bot es el cliente y tres bots forman el panel. Cada paso es una transacción 
 9. **Cualquiera ejecuta, y Laudo paga 70/30 a través del propio `resolve_dispute` del escrow**
    ([`ac860639…`](https://stellar.expert/explorer/testnet/tx/ac860639b0085d5c79ca4a88e26debfa078a7e1361367dcd6d557b27cd033ee8)).
    El laudo se lee luego desde la cadena en
-   [`#/award/testnet/CBBEMZZZ…`](https://phoenix-2203.github.io/laudo/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL).
+   [`#/award/testnet/CBBEMZZZ…`](https://uselaudo.vercel.app/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL).
 
 Los otros dos finales corrieron igual esa misma noche: **acuerdo por ofertas selladas**, toda la ejecución en 74 segundos
 ([registro](docs/runs/try-live-settle-2026-12-13.json), revelación [`e04ee488…`](https://stellar.expert/explorer/testnet/tx/e04ee4880d6e7514993ff57d29df22632af98cbb1d0cb9472e79ee7c1f9df52a)),
@@ -173,13 +173,13 @@ ejecución [`fec0a7c1…`](https://stellar.expert/explorer/testnet/tx/fec0a7c1a7
 
 | Uso | Quién | Estado |
 |---|---|---|
-| **Disputas entre clientes y freelancers** que se resuelven solas o van a un panel que nombra la plataforma | Marketplaces de freelancers sobre Trustless Work | **En vivo** en testnet: [Pruébalo en vivo](https://phoenix-2203.github.io/laudo/#/try) |
+| **Disputas entre clientes y freelancers** que se resuelven solas o van a un panel que nombra la plataforma | Marketplaces de freelancers sobre Trustless Work | **En vivo** en testnet: [Pruébalo en vivo](https://uselaudo.vercel.app/#/try) |
 | **Disputas de hitos en un grant o premio de hackathon:** un panel de revisores decide un hito; los demás siguen fluyendo | Plataformas de grants, recompensas y hackathons | **En vivo** en testnet: multi-release, [registro](docs/runs/laudo2-testnet-2026-12-12.json) |
-| **Ver quién puede mover el dinero** de cualquier escrow de Trustless Work, en testnet o mainnet | Quien vaya a financiar un escrow | **En vivo:** [Revisar un escrow](https://phoenix-2203.github.io/laudo/#/check) |
+| **Ver quién puede mover el dinero** de cualquier escrow de Trustless Work, en testnet o mainnet | Quien vaya a financiar un escrow | **En vivo:** [Revisar un escrow](https://uselaudo.vercel.app/#/check) |
 | **Presupuestos de contribuidores con un panel de responsables**, sin multisig que coordinar | DAOs y grupos de trabajo | Plan |
-| **Un panel que la plataforma reutiliza:** se guarda una vez, se comparte como enlace o archivo y se revisa contra un escrow antes de firmar los términos | Plataformas y DAOs | **En vivo**, primer paso: [Builders](https://phoenix-2203.github.io/laudo/#/builders) |
+| **Un panel que la plataforma reutiliza:** se guarda una vez, se comparte como enlace o archivo y se revisa contra un escrow antes de firmar los términos | Plataformas y DAOs | **En vivo**, primer paso: [Builders](https://uselaudo.vercel.app/#/builders) |
 | **Un keeper** que cierra solo los casos listos | Todos los anteriores | **En vivo** en testnet: [`keeper.yml`](.github/workflows/keeper.yml) |
-| **El laudo en el idioma de las partes:** inglés, español, turco o portugués, como enlace | Partes y plataformas de LatAm y Türkiye | **En vivo:** [un laudo en turco](https://phoenix-2203.github.io/laudo/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL?lang=tr) |
+| **El laudo en el idioma de las partes:** inglés, español, turco o portugués, como enlace | Partes y plataformas de LatAm y Türkiye | **En vivo:** [un laudo en turco](https://uselaudo.vercel.app/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL?lang=tr) |
 | **Despliegue en mainnet** | Todos los anteriores | Plan |
 
 ## Cuándo se mueve el dinero
@@ -210,26 +210,26 @@ La comisión del protocolo de Trustless Work y la de la plataforma salen del esc
 | Qué | Dirección | |
 |---|---|---|
 | Contrato Laudo | [`CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65`](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65) | sha256 del wasm `8f3b02f4…4a04b85`, igual a `stellar contract build` de este repo |
-| Sitio web | https://laudo-beta.vercel.app/ (y https://phoenix-2203.github.io/laudo/) | Pruébalo en vivo, revisar un escrow, casos, laudos, [historial](https://laudo-beta.vercel.app/#/history), pruebas, integrar |
-| Servidor de Laudo | [`https://laudo-beta.vercel.app/api/health`](https://laudo-beta.vercel.app/api/health) | En un VPS, detrás de Vercel: el relayer de comisiones para billeteras con passkey, la lista pública de paneles y el keeper cada minuto ([`deploy/`](deploy/)) |
+| Sitio web | https://uselaudo.vercel.app/ (y https://phoenix-2203.github.io/laudo/) | Pruébalo en vivo, revisar un escrow, casos, laudos, [historial](https://uselaudo.vercel.app/#/history), pruebas, integrar |
+| Servidor de Laudo | [`https://uselaudo.vercel.app/api/health`](https://uselaudo.vercel.app/api/health) | En un VPS, detrás de Vercel: el relayer de comisiones para billeteras con passkey, la lista pública de paneles y el keeper cada minuto ([`deploy/`](deploy/)) |
 | Caso single-release (versión de mainnet), decidió el panel | [`CBX7RH4Q…`](https://stellar.expert/explorer/testnet/contract/CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ) | [registro](docs/runs/laudo2-testnet-2026-12-12.json) |
 | Caso single-release (versión de la API de Trustless Work), acuerdo | [`CDIQOISY…`](https://stellar.expert/explorer/testnet/contract/CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7) | ídem |
 | Caso multi-release (versión de mainnet), reparto por defecto solo en el hito 1 | [`CCOIPQE2…`](https://stellar.expert/explorer/testnet/contract/CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ) | ídem |
 | Caso multi-release (versión de desarrollo), cuenta del receptor eliminada, parte retenida y reclamada | [`CA4Q7W6Z…`](https://stellar.expert/explorer/testnet/contract/CA4Q7W6ZYS4GVBIMHRWNLPPN4P6WHOXZTFEZRT6PKKIDP2OT47GJOFQJ) | ídem |
 
-La [página de Pruebas](https://phoenix-2203.github.io/laudo/#/proof) lista cada transacción de estas ejecuciones y los
+La [página de Pruebas](https://uselaudo.vercel.app/#/proof) lista cada transacción de estas ejecuciones y los
 ataques que el contrato rechazó en la cadena.
 
 ## Requisitos del hackathon
 
 | Requisito | Dónde verlo |
 |---|---|
-| Una demo que funciona | [Pruébalo en vivo](https://phoenix-2203.github.io/laudo/#/try): tres finales, corridos el 13 de dic. ([registros](docs/runs/)) |
+| Una demo que funciona | [Pruébalo en vivo](https://uselaudo.vercel.app/#/try): tres finales, corridos el 13 de dic. ([registros](docs/runs/)) |
 | Un README que diga qué hace, cómo ejecutarlo y qué herramientas de Stellar usa | Este archivo: [Ejecutarlo](#ejecutarlo), [Cómo usa las herramientas de Stellar](#cómo-usa-las-herramientas-de-stellar) |
 | Un problema real para usuarios reales | [El problema](#el-problema), medido en mainnet ([escaneo](scripts/scan/README.md)) |
 | Bono: dos o más herramientas del ecosistema | ✅ Trustless Work, ✅ Passkey Kit / Smart Wallets y ✅ Reflector, con rutas de archivos [arriba](#cómo-usa-las-herramientas-de-stellar) |
 | Repo público, construido durante el evento | Este repo; el primer commit es del 11 de dic. de 2026, dentro del periodo del 8 al 20 de dic. |
-| Track | Open / Builder Tools: un contrato al que otros builders se conectan, con una [página para integrar](https://phoenix-2203.github.io/laudo/#/builders) y bindings de TypeScript generados ([`packages/laudo-client`](packages/laudo-client)) |
+| Track | Open / Builder Tools: un contrato al que otros builders se conectan, con una [página para integrar](https://uselaudo.vercel.app/#/builders) y bindings de TypeScript generados ([`packages/laudo-client`](packages/laudo-client)) |
 
 Las capturas de pantalla están en el [README en inglés](README.md#screens).
 

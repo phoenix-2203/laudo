@@ -3,7 +3,7 @@
 Usage:
   python3 scripts/e2e/try-live.py [--ending panel|settle|silence|walk-away] [--app URL] [--shots DIR]
 
-Default app: the live site, https://phoenix-2203.github.io/laudo/
+Default app: the live site, https://uselaudo.vercel.app/
 Needs: pip install playwright && playwright install chromium
 
 Chrome's virtual WebAuthn authenticator stands in for a fingerprint reader, so the
@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ending", choices=["panel", "settle", "silence", "walk-away"], default="panel")
-ap.add_argument("--app", default="https://phoenix-2203.github.io/laudo/")
+ap.add_argument("--app", default="https://uselaudo.vercel.app/")
 ap.add_argument("--shots", default="")
 args = ap.parse_args()
 APP = args.app.rstrip("/") + "/"

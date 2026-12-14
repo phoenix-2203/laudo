@@ -39,7 +39,7 @@ jobs:
           VITE_NETWORK: testnet
           VITE_LAUDO_ID: ${{ vars.LAUDO_ID || 'CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65' }}
           # Laudo's server on the VPS, reached through Vercel (relayer, panels, case index)
-          VITE_API_URL: ${{ vars.API_URL || 'https://laudo-beta.vercel.app/api' }}
+          VITE_API_URL: ${{ vars.API_URL || 'https://uselaudo.vercel.app/api' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist
