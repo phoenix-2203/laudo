@@ -5,7 +5,7 @@
 [![CI](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml/badge.svg)](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml)
 ![Stellar testnet: live](https://img.shields.io/badge/Stellar%20testnet-live-8FD1AE)
 ![Contract tests: 24 passing](https://img.shields.io/badge/contract%20tests-24%20passing-success)
-![Judge check: 37/37](https://img.shields.io/badge/judge%20check-37%2F37-success)
+![Judge check: 40/40](https://img.shields.io/badge/judge%20check-40%2F40-success)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B9A6F2.svg)](LICENSE)
 
 **A dispute layer for any Trustless Work escrow: settle it between you, or let a panel decide.**
@@ -16,8 +16,9 @@ if the offers overlap, Laudo pays the midpoint at once. If not, each side files 
 signed for votes on a split. If nobody acts, the default split they agreed at the start is paid. No single key can move
 the money, the escrow never freezes, and Trustless Work's code doesn't change.
 
-- **Try it live, about 3 minutes, no wallet needed:** https://phoenix-2203.github.io/laudo/#/try. Sign in with a
-  passkey and run a real case on Stellar testnet, ending any of three ways.
+- **Try it live, about 3 minutes, no wallet needed:** https://laudo-beta.vercel.app/#/try (also at
+  https://phoenix-2203.github.io/laudo/#/try). Sign in with a passkey and run a real case on Stellar testnet, ending any
+  of three ways; Laudo's relayer pays the fees.
 - **Demo video (2:45):** link added once it is uploaded.
 - **Check every claim in one command** (read-only, no wallet, about 20 seconds):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
@@ -195,7 +196,7 @@ Trustless Work's protocol fee and the platform fee come out of the escrow as usu
 | Tool | What it does in Laudo | Where |
 |---|---|---|
 | **Trustless Work** (ecosystem tool) | Laudo is the dispute resolver of Trustless Work escrows. It reads each escrow's roles and balance, refuses unless it is the only resolver, and pays through `resolve_dispute` in the argument shape of each of the four v2 builds. The tests run against Trustless Work's real escrow code, pinned by hash. Try it live deploys a real Trustless Work escrow (the Trustless Work API's testnet build) for every visitor. | [`contracts/laudo/src/lib.rs`](contracts/laudo/src/lib.rs) (`EscrowKind`, `view_escrow`, `pay`), [`vendor/trustless-work/`](vendor/trustless-work/) (`SHA256SUMS`, `SOURCE.md`), [`apps/web/src/lib/demo.ts`](apps/web/src/lib/demo.ts) |
-| **Passkey Kit / Smart Wallets** (ecosystem tool) | Sign in with a fingerprint, face or device PIN: Passkey Kit creates a smart wallet controlled by that passkey, and it signs the terms, offers, evidence and votes. Laudo treats the wallet like any other address. On testnet a throwaway account in the browser pays the fees. | [`apps/web/src/lib/passkey.ts`](apps/web/src/lib/passkey.ts), [`apps/web/src/lib/submit.ts`](apps/web/src/lib/submit.ts), [`scripts/e2e/try-live.py`](scripts/e2e/try-live.py) |
+| **Passkey Kit / Smart Wallets** (ecosystem tool) | Sign in with a fingerprint, face or device PIN: Passkey Kit creates a smart wallet controlled by that passkey, and it signs the terms, offers, evidence and votes. Laudo treats the wallet like any other address. Laudo's relayer pays the network fee; it only pays for calls into Laudo or a Passkey Kit wallet deploy, and can't sign for anyone. | [`apps/web/src/lib/passkey.ts`](apps/web/src/lib/passkey.ts), [`deploy/server/rules.mjs`](deploy/server/rules.mjs), [`apps/web/src/lib/submit.ts`](apps/web/src/lib/submit.ts), [`scripts/e2e/try-live.py`](scripts/e2e/try-live.py) |
 | **Reflector** (ecosystem tool) | The case page shows what an escrow is worth today in a local currency (USD, EUR, BRL, MXN, ARS and more on mainnet, such as CLP and TRY). It reads Reflector's crypto feed for the token's USD price and its fiat feed for the exchange rate, on the same network as the escrow, and shows when Reflector last updated. Read-only: payouts never depend on a price. | [`apps/web/src/lib/reflector.ts`](apps/web/src/lib/reflector.ts), [`apps/web/src/components/LocalValue.tsx`](apps/web/src/components/LocalValue.tsx), checked in [`judge-check.mjs`](scripts/testnet/judge-check.mjs) |
 | **Soroban** | The contract itself: authorisation by `require_auth`, contract-to-contract calls into the escrow, ledger time for the windows, and SHA-256 for sealed offers and evidence. | [`contracts/laudo/`](contracts/laudo/) (soroban-sdk 29.0.1) |
 | **Stellar RPC** | The site reads escrows and cases straight from the chain on testnet and mainnet, with no backend. | [`apps/web/src/lib/chain.ts`](apps/web/src/lib/chain.ts) |
@@ -205,7 +206,8 @@ Trustless Work's protocol fee and the platform fee come out of the escrow as usu
 | What | Address | |
 |---|---|---|
 | Laudo contract | [`CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65`](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65) | wasm sha256 `8f3b02f4…4a04b85`, the same as `stellar contract build` from this repo |
-| Website | https://phoenix-2203.github.io/laudo/ | Try it live, check an escrow, case pages, awards, [history](https://phoenix-2203.github.io/laudo/#/history), proof, builders |
+| Website | https://laudo-beta.vercel.app/ (and https://phoenix-2203.github.io/laudo/) | Try it live, check an escrow, case pages, awards, [history](https://laudo-beta.vercel.app/#/history), proof, builders |
+| Laudo's server | [`https://laudo-beta.vercel.app/api/health`](https://laudo-beta.vercel.app/api/health) | On a VPS, behind Vercel: the fee relayer for passkey wallets, the public panel list, the keeper every minute ([`deploy/`](deploy/)) |
 | Single-release (mainnet build) case, panel decided | [`CBX7RH4Q…`](https://stellar.expert/explorer/testnet/contract/CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ) | [run record](docs/runs/laudo2-testnet-2026-12-12.json) |
 | Single-release (Trustless Work API build) case, settled | [`CDIQOISY…`](https://stellar.expert/explorer/testnet/contract/CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7) | same |
 | Multi-release (mainnet build) case, default applied to milestone 1 only | [`CCOIPQE2…`](https://stellar.expert/explorer/testnet/contract/CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ) | same |
@@ -251,9 +253,10 @@ contract refused on chain.
 | One Laudo serving escrows of different builds | test `g01` | settled independently |
 | Every build on testnet, with the attacks refused live | [`scripts/testnet/laudo2.mjs`](scripts/testnet/laudo2.mjs), [record](docs/runs/laudo2-testnet-2026-12-12.json) | 4 builds, 3 outcomes, refusals recorded |
 | The live site, all three endings, with a passkey | [`scripts/e2e/try-live.py`](scripts/e2e/try-live.py), [records](docs/runs/) | 3 of 3 |
+| The relayer pays for a passkey wallet, then a full case on the Vercel site | [record](docs/runs/try-live-panel-2026-12-14.json), [`rules.test.mjs`](deploy/server/rules.test.mjs) in CI | panel decided; calls to other contracts refused |
 | The live site with Varial (Freighter), signed by hand in the extension | [record](docs/runs/try-varial-silence-2026-12-14.json) | default split paid |
 | A case left open on the live site, closed by the keeper after the voting window | [`keeper.mjs`](scripts/testnet/keeper.mjs), [record](docs/runs/try-live-walk-away-2026-12-14.json) | closed, default split paid; the first run also closed 14 other abandoned cases |
-| Deployed code, vendored code, Reflector feeds, every recorded case and transaction | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 37 of 37 checks pass |
+| Deployed code, vendored code, Reflector feeds, every recorded case and transaction | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 40 of 40 checks pass |
 | Web unit tests (including saved panels), typecheck, build | `npm test`, `npm run build` in `apps/web`, CI | 13 passing |
 
 ## Trust model and limits
@@ -265,20 +268,22 @@ contract refused on chain.
 - **Who picks the panel?** Whoever sets up the escrow proposes it, usually the platform; the terms take effect only when
   the admin and every party sign. Laudo makes the rules binding. It doesn't make a panel neutral or pay it.
 - **Offers stay private only until revealed.** A sealed offer is a hash; the share appears on chain when its owner
-  reveals it. The website keeps each offer's salt in that browser, so an offer sealed on one device must be revealed there.
+  reveals it. The website keeps each offer's salt in that browser, and offers a backup file to reveal it from another device.
 - **Evidence is a link and its hash.** The file itself lives wherever the link points.
 
 Known limits, honestly:
 
 - **Testnet only.** The mainnet contract isn't deployed yet; the escrow checker already reads mainnet.
-- **Fees for passkey wallets** are paid on testnet by a throwaway account in the browser. Mainnet needs a fee-sponsoring relayer.
+- **The relayer runs on testnet,** funded by Friendbot. On mainnet it needs real XLM; if it's down, the site falls back to a
+  throwaway testnet account in the browser.
+- **Laudo's server is one VPS** (relayer, panel list, fast keeper). Laudo itself doesn't depend on it: the contract, the
+  site and the GitHub keeper keep working without it.
 - **Panel members are not paid** by Laudo, and nothing ranks or vets them.
 - **The case index lives in this repo** (the `data` branch), written by the keeper; each entry can be checked on chain.
-- **The keeper runs on GitHub's schedule,** which can run a few minutes late. Anyone can still call `execute` at any time.
-- **Saved panels live in the browser** that saved them, until shared as a link or a file. Nothing ranks a panel yet.
+- **The keeper runs every minute on the VPS,** and every 10 minutes on GitHub as a backup. Anyone can still call `execute`.
+- **Published panels are a plain list,** with a limit of 5 an hour per address. Nothing ranks or vets a panel yet.
 - **Worth today is a guide, not a quote.** It uses Reflector's latest price; testnet feeds cover fewer currencies than mainnet.
-- **A Try it live run is kept in its browser tab,** through reloads and visits to other pages, but not in a new tab;
-  recent escrows are listed in that browser either way.
+- **A Try it live run is kept in the browser** it started in, across tabs and reloads, not on another device.
 - Laudo handles escrows with up to 8 parties and panels of up to 9.
 
 ## Architecture
@@ -297,6 +302,7 @@ packages/laudo-client/      Generated TypeScript bindings for Laudo
 packages/tw-escrow-client/  Generated TypeScript bindings for the Trustless Work escrow
 apps/web/                   The website: Try it live, checker, case pages, awards, proof, builders
 scripts/testnet/            laudo2.mjs (all builds on testnet), judge-check.mjs and keeper.mjs
+deploy/                     Laudo's optional server: relayer, panel list, keeper every minute, one-command installer
 .github/workflows/          ci.yml, pages.yml (the site) and keeper.yml (every 10 minutes)
 scripts/e2e/                try-live.py: the live site, with a passkey
 scripts/scan/               The mainnet scan behind the problem's numbers
@@ -335,15 +341,21 @@ LIVE=1 npx vitest run src/lib/demo.live.test.ts   # all three endings on testnet
 python3 scripts/e2e/try-live.py --ending panel    # or settle, silence, or walk-away (left for the keeper)
 ```
 
+```bash
+# Laudo's optional server, on a fresh Ubuntu or Debian VPS (relayer, panel list, keeper every minute)
+curl -fsSL https://raw.githubusercontent.com/phoenix-2203/laudo/main/deploy/install.sh | sudo bash
+cd deploy/server && npm ci && npm test   # its relay and panel rules, locally
+```
+
 ## Roadmap
 
-Done during the event, from the first roadmap: the keeper, saved and shared panels (a first step), the award in
-Turkish and Portuguese, and what an escrow is worth in a local currency.
+Done during the event, from the first roadmap: the keeper, a fee relayer for passkey wallets (on testnet), saved
+panels and a public list of them, the award in Turkish and Portuguese, and what an escrow is worth in a local currency.
 
 All of this is plan, not built yet:
 
-- **Next:** deploy Laudo to mainnet, with a fee-sponsoring relayer for passkey wallets, and run the keeper there.
-- **Then:** a public list of panels, with each member's record read from the chain, and an optional panel fee set in
+- **Next:** deploy Laudo to mainnet, and fund the relayer and the keeper there.
+- **Then:** each panel member's record read from the chain beside the public list, and an optional panel fee set in
   the terms.
 - **Later:** offers made and shown in a local currency, and more languages for the award.
 
