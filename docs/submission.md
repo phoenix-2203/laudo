@@ -30,7 +30,7 @@ Trustless Work's code doesn't change.
 It handles all four Trustless Work v2 escrow builds and is tested against their real code (24 contract tests). People
 sign in with a passkey through Passkey Kit smart wallets: no extension, no seed phrase. Try it live runs a real case on
 Stellar testnet in about three minutes, ending any of the three ways, and a read-only judge check verifies every
-on-chain claim (34/34). A keeper closes every ready case on testnet every 10 minutes. Platforms can save a panel and
+on-chain claim (37/37). A keeper closes every ready case on testnet every 10 minutes. Platforms can save a panel and
 share it as a link, the award reads in English, Spanish, Turkish or Portuguese, and the case page shows what an escrow
 is worth today in a local currency, priced by Reflector.
 

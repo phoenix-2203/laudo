@@ -5,7 +5,7 @@
 [![CI](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml/badge.svg)](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml)
 ![Stellar testnet: en vivo](https://img.shields.io/badge/Stellar%20testnet-en%20vivo-8FD1AE)
 ![Pruebas del contrato: 24](https://img.shields.io/badge/pruebas%20del%20contrato-24%20pasan-success)
-![Verificación: 34/34](https://img.shields.io/badge/verificaci%C3%B3n-34%2F34-success)
+![Verificación: 37/37](https://img.shields.io/badge/verificaci%C3%B3n-37%2F37-success)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-B9A6F2.svg)](LICENSE)
 
 **Una capa de disputas para cualquier escrow de Trustless Work: arréglenlo entre ustedes, o que decida un panel.**
@@ -241,8 +241,9 @@ Las capturas de pantalla están en el [README en inglés](README.md#screens).
 | Un Laudo para escrows de distintas versiones | prueba `g01` | resueltos de forma independiente |
 | Cada versión en testnet, con los ataques rechazados en vivo | [`scripts/testnet/laudo2.mjs`](scripts/testnet/laudo2.mjs), [registro](docs/runs/laudo2-testnet-2026-12-12.json) | 4 versiones, 3 resultados, rechazos registrados |
 | El sitio en vivo, los tres finales, con passkey | [`scripts/e2e/try-live.py`](scripts/e2e/try-live.py), [registros](docs/runs/) | 3 de 3 |
+| El sitio en vivo con Varial (Freighter), firmado a mano en la extensión | [registro](docs/runs/try-varial-silence-2026-12-14.json) | se pagó el reparto por defecto |
 | Un caso dejado abierto en el sitio en vivo, cerrado por el keeper tras el plazo de votación | [`keeper.mjs`](scripts/testnet/keeper.mjs), [registro](docs/runs/try-live-walk-away-2026-12-14.json) | cerrado, se pagó el reparto por defecto; la primera ejecución cerró además otros 14 casos abandonados |
-| Código desplegado, código fijado, feeds de Reflector, cada caso y transacción registrados | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 34 de 34 pasan |
+| Código desplegado, código fijado, feeds de Reflector, cada caso y transacción registrados | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 37 de 37 pasan |
 | Pruebas unitarias web (incluidos los paneles guardados), tipos, build | `npm test`, `npm run build` en `apps/web`, CI | 13 pasan |
 
 ## Modelo de confianza y límites
@@ -267,8 +268,8 @@ Límites conocidos, con honestidad:
 - **El keeper corre con el calendario de GitHub,** que puede atrasarse unos minutos. Cualquiera puede llamar a `execute` cuando quiera.
 - **Los paneles guardados viven en el navegador** que los guardó, hasta que se comparten como enlace o archivo. Aún nada clasifica a un panel.
 - **El valor de hoy es una guía, no una cotización.** Usa el último precio de Reflector; los feeds de testnet cubren menos monedas que mainnet.
-- **Varial (Freighter)** se ofrece para entrar, pero no se ha probado de punta a punta en esta versión de Laudo; las
-  passkeys y la llave de prueba sí.
+- **Una corrida de Probar en vivo se guarda en su pestaña,** al recargar o visitar otras páginas, pero no en una
+  pestaña nueva; los escrows recientes se listan en ese navegador de todos modos.
 - Laudo maneja escrows de hasta 8 partes y paneles de hasta 9 miembros.
 
 ## Arquitectura

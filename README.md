@@ -5,7 +5,7 @@
 [![CI](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml/badge.svg)](https://github.com/phoenix-2203/laudo/actions/workflows/ci.yml)
 ![Stellar testnet: live](https://img.shields.io/badge/Stellar%20testnet-live-8FD1AE)
 ![Contract tests: 24 passing](https://img.shields.io/badge/contract%20tests-24%20passing-success)
-![Judge check: 34/34](https://img.shields.io/badge/judge%20check-34%2F34-success)
+![Judge check: 37/37](https://img.shields.io/badge/judge%20check-37%2F37-success)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B9A6F2.svg)](LICENSE)
 
 **A dispute layer for any Trustless Work escrow: settle it between you, or let a panel decide.**
@@ -248,8 +248,9 @@ contract refused on chain.
 | One Laudo serving escrows of different builds | test `g01` | settled independently |
 | Every build on testnet, with the attacks refused live | [`scripts/testnet/laudo2.mjs`](scripts/testnet/laudo2.mjs), [record](docs/runs/laudo2-testnet-2026-12-12.json) | 4 builds, 3 outcomes, refusals recorded |
 | The live site, all three endings, with a passkey | [`scripts/e2e/try-live.py`](scripts/e2e/try-live.py), [records](docs/runs/) | 3 of 3 |
+| The live site with Varial (Freighter), signed by hand in the extension | [record](docs/runs/try-varial-silence-2026-12-14.json) | default split paid |
 | A case left open on the live site, closed by the keeper after the voting window | [`keeper.mjs`](scripts/testnet/keeper.mjs), [record](docs/runs/try-live-walk-away-2026-12-14.json) | closed, default split paid; the first run also closed 14 other abandoned cases |
-| Deployed code, vendored code, Reflector feeds, every recorded case and transaction | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 34 of 34 checks pass |
+| Deployed code, vendored code, Reflector feeds, every recorded case and transaction | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 37 of 37 checks pass |
 | Web unit tests (including saved panels), typecheck, build | `npm test`, `npm run build` in `apps/web`, CI | 13 passing |
 
 ## Trust model and limits
@@ -272,8 +273,8 @@ Known limits, honestly:
 - **The keeper runs on GitHub's schedule,** which can run a few minutes late. Anyone can still call `execute` at any time.
 - **Saved panels live in the browser** that saved them, until shared as a link or a file. Nothing ranks a panel yet.
 - **Worth today is a guide, not a quote.** It uses Reflector's latest price; testnet feeds cover fewer currencies than mainnet.
-- **Varial (Freighter)** is offered as a sign-in, but hasn't been tested end to end on this version of Laudo;
-  passkeys and the test key have.
+- **A Try it live run is kept in its browser tab,** through reloads and visits to other pages, but not in a new tab;
+  recent escrows are listed in that browser either way.
 - Laudo handles escrows with up to 8 parties and panels of up to 9.
 
 ## Architecture
