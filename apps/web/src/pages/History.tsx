@@ -50,7 +50,6 @@ export function HistoryPage() {
   const mineSet = new Set(mine.map((m) => m.escrow))
   const listMine = rows?.filter((r) => mineSet.has(r.escrow)) ?? []
   const listAll = rows?.filter((r) => !valid || involves(r.c, who.trim())) ?? []
-  const days = since ? Math.max(1, Math.round((Date.now() / 1000 - since) / 86400)) : 7
 
   return (
     <div className="wrap" style={{ padding: '56px 24px 80px' }}>
@@ -72,7 +71,7 @@ export function HistoryPage() {
         <div className="spread" style={{ alignItems: 'end', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
             <h2>{es ? 'Todos los casos' : 'All cases'}</h2>
-            {since > 0 && <p className="small muted" style={{ marginTop: 6 }}>{es ? 'Desde el ' : 'Since '}{new Date(since * 1000).toLocaleDateString(es ? 'es-CL' : 'en-GB', { day: 'numeric', month: 'long' })}{es ? `, lo más atrás que testnet guarda los eventos de Laudo (${days} días).` : `, as far back as testnet keeps Laudo’s events (${days} days).`}</p>}
+            {since > 0 && <p className="small muted" style={{ marginTop: 6 }}>{es ? 'Desde el ' : 'Since '}{new Date(since * 1000).toLocaleDateString(es ? 'es-CL' : 'en-GB', { day: 'numeric', month: 'long' })}{es ? `, el primer caso de esta versión de Laudo. Los casos cerrados vienen del ` : `, the first case on this version of Laudo. Closed cases come from the keeper’s `}<a href="https://github.com/phoenix-2203/laudo/blob/data/cases.json" target="_blank" rel="noreferrer">{es ? 'índice' : 'index'}</a>{es ? '; los abiertos se leen de la cadena ahora.' : '; open ones are read from the chain now.'}</p>}
           </div>
           <label className="small" style={{ minWidth: 320 }}>
             {es ? 'Solo los de una billetera' : 'Only one wallet’s cases'}
@@ -84,7 +83,7 @@ export function HistoryPage() {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         {!rows && !error && <p className="muted"><span className="spin" /> {es ? `Leyendo eventos de Laudo… ${seen} casos` : `Reading Laudo’s events… ${seen} cases`}</p>}
-        {rows && <Table rows={listAll.slice(0, shown)} es={es} empty={valid ? (es ? 'Esta billetera no tiene casos en estos días.' : 'No cases for this wallet in these days.') : (es ? 'Aún no hay casos.' : 'No cases yet.')} />}
+        {rows && <Table rows={listAll.slice(0, shown)} es={es} empty={valid ? (es ? 'Esta billetera no tiene casos.' : 'No cases for this wallet.') : (es ? 'Aún no hay casos.' : 'No cases yet.')} />}
         {rows && listAll.length > shown && (
           <button type="button" className="btn ghost small" style={{ marginTop: 16 }} onClick={() => setShown((n) => n + PAGE)}>
             {es ? `Mostrar más (${listAll.length - shown})` : `Show more (${listAll.length - shown})`}
@@ -92,8 +91,8 @@ export function HistoryPage() {
         )}
         <p className="small muted" style={{ marginTop: 24 }}>
           {es
-            ? 'Testnet guarda cerca de una semana de eventos. Un caso más antiguo sigue abriéndose con la dirección de su escrow en '
-            : 'Testnet keeps about a week of events. An older case still opens from its escrow address in '}
+            ? 'Cualquier caso se abre también con la dirección de su escrow en '
+            : 'Any case also opens from its escrow address in '}
           <Link to="/check">{es ? 'Revisar un escrow' : 'Check an escrow'}</Link>
           {es ? ', y las corridas registradas están en ' : ', and the recorded runs are on the '}
           <Link to="/proof">{es ? 'Pruebas' : 'Proof page'}</Link>.
