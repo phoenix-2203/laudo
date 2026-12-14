@@ -1,0 +1,18 @@
+{
+  "network": "testnet",
+  "app": "https://phoenix-2203.github.io/laudo/",
+  "ending": "silence",
+  "wallet": "Varial (Freighter), signed by hand in the browser extension",
+  "outcome": "The default split was paid",
+  "at": "2026-12-14T14:36:18+00:00",
+  "escrow": "CBA54EPVE4D573T3O3LSB6MGXLNUD5SFBJWCAYVTZ6LABHB4BJC45WB3",
+  "freelancerWallet": "GDARPOMUWOEMZ2ISMHCTRUDTELSRLMPCHQRYXUDXBPQXJZ3LAG6CDEEY",
+  "txs": {
+    "deploy": "60ee594043141309257631fc31e12ababeb450f6c0c62591302549ed6f39764a",
+    "register": "8e12c00d4f0598b6db526e75cc2af00890a90c2dde73289a768872d7e4ecd6bf",
+    "fund": "dc59715e18f321264330689afbe8df690683cd6e4a69ce9a030f4f6d4809592e",
+    "dispute": "22e85582c9b707dbde5f352271d90c1ab9b2524dec1d3a9bf0d449990142bfd3",
+    "open": "67c783c2c940082d0c1aa306bd8d29961bacdff2a5a2c26b4c7e14c622e911c2",
+    "execute": "62ca0ed410cd9bc33c55f1580f6716449187537207a0d14b8fa2796f305fc5ed"
+  }
+}
