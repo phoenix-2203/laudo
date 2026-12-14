@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "(cd packages/laudo-client && npm ci) && (cd packages/tw-escrow-client && npm ci) && (cd apps/web && npm ci)",
+  "buildCommand": "cd apps/web && VITE_API_URL=/api npm run build",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://laudo.104-251-218-80.sslip.io/:path*" }
+  ],
+  "git": {
+    "deploymentEnabled": { "data": false }
+  }
+}
