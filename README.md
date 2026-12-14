@@ -22,7 +22,8 @@ the money, the escrow never freezes, and Trustless Work's code doesn't change.
 - **Check every claim in one command** (read-only, no wallet, about 20 seconds):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
 - **Every case so far:** [History](https://phoenix-2203.github.io/laudo/#/history) lists each Laudo case on testnet, read
-  from the chain, with its outcome, its split and a filter for one wallet.
+  from the chain, with its outcome, its split and a filter for one wallet. The keeper keeps an index of every case on
+  the [`data`](https://github.com/phoenix-2203/laudo/blob/data/cases.json) branch, so none drop off after testnet's week of events.
 - **One real case, every transaction linked:** [a passkey wallet's case, decided by the panel](#a-real-case-step-by-step)
 - **Run records:** [`docs/runs/`](docs/runs/): all three endings from the live site, and all four Trustless Work escrow builds.
 - **For developers:** [Add Laudo to your escrows](https://phoenix-2203.github.io/laudo/#/builders), a one-line change,
@@ -272,6 +273,7 @@ Known limits, honestly:
 - **Testnet only.** The mainnet contract isn't deployed yet; the escrow checker already reads mainnet.
 - **Fees for passkey wallets** are paid on testnet by a throwaway account in the browser. Mainnet needs a fee-sponsoring relayer.
 - **Panel members are not paid** by Laudo, and nothing ranks or vets them.
+- **The case index lives in this repo** (the `data` branch), written by the keeper; each entry can be checked on chain.
 - **The keeper runs on GitHub's schedule,** which can run a few minutes late. Anyone can still call `execute` at any time.
 - **Saved panels live in the browser** that saved them, until shared as a link or a file. Nothing ranks a panel yet.
 - **Worth today is a guide, not a quote.** It uses Reflector's latest price; testnet feeds cover fewer currencies than mainnet.

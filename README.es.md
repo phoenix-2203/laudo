@@ -24,7 +24,8 @@ llave puede mover el dinero sola, el escrow nunca queda congelado y el código d
 - **Verifica cada afirmación con un comando** (solo lectura, sin billetera, unos 20 segundos):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
 - **Todos los casos hasta ahora:** el [Historial](https://phoenix-2203.github.io/laudo/#/history) lista cada caso de Laudo en
-  testnet, leído de la cadena, con su resultado, su reparto y un filtro por billetera.
+  testnet, leído de la cadena, con su resultado, su reparto y un filtro por billetera. El keeper guarda un índice de cada
+  caso en la rama [`data`](https://github.com/phoenix-2203/laudo/blob/data/cases.json), así que ninguno desaparece tras la semana de eventos de testnet.
 - **Un caso real, cada transacción enlazada:** [el caso de una billetera con passkey, decidido por el panel](#un-caso-real-paso-a-paso)
 - **Registros de ejecución:** [`docs/runs/`](docs/runs/): los tres finales desde el sitio en vivo, y las cuatro versiones de escrow de Trustless Work.
 - **Para desarrolladores:** [Agrega Laudo a tus escrows](https://phoenix-2203.github.io/laudo/#/builders), un cambio de una línea,
@@ -267,6 +268,7 @@ Límites conocidos, con honestidad:
 - **Las comisiones de las billeteras con passkey** las paga en testnet una cuenta desechable del navegador. Mainnet
   necesita un relayer que patrocine comisiones.
 - **Laudo no paga al panel**, y nada lo clasifica ni lo examina.
+- **El índice de casos vive en este repo** (la rama `data`), escrito por el keeper; cada entrada se puede revisar en la cadena.
 - **El keeper corre con el calendario de GitHub,** que puede atrasarse unos minutos. Cualquiera puede llamar a `execute` cuando quiera.
 - **Los paneles guardados viven en el navegador** que los guardó, hasta que se comparten como enlace o archivo. Aún nada clasifica a un panel.
 - **El valor de hoy es una guía, no una cotización.** Usa el último precio de Reflector; los feeds de testnet cubren menos monedas que mainnet.
