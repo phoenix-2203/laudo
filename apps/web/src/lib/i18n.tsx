@@ -7,6 +7,7 @@ const en = {
   'nav.check': 'Check an escrow',
   'nav.proof': 'Proof',
   'nav.builders': 'Builders',
+  'nav.history': 'History',
   'net.testnet': 'Testnet',
   'net.mainnet': 'Mainnet',
 
@@ -131,6 +132,7 @@ const es: Record<Key, string> = {
   'nav.check': 'Revisar un escrow',
   'nav.proof': 'Pruebas',
   'nav.builders': 'Integrar',
+  'nav.history': 'Historial',
   'net.testnet': 'Testnet',
   'net.mainnet': 'Mainnet',
 

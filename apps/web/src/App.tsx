@@ -6,6 +6,7 @@ import { I18nProvider } from './lib/i18n'
 import { WalletProvider } from './lib/useWallet'
 import { AwardPage } from './pages/Award'
 import { BuildersPage } from './pages/Builders'
+import { HistoryPage } from './pages/History'
 import { CasePage, CheckPage } from './pages/Case'
 import { Home } from './pages/Home'
 import { ProofPage } from './pages/Proof'
@@ -34,6 +35,7 @@ export function App() {
               <Route path="/award/:net/:escrow/:milestone" element={<AwardPage />} />
               <Route path="/proof" element={<ProofPage />} />
               <Route path="/builders" element={<BuildersPage />} />
+              <Route path="/history" element={<HistoryPage />} />
               <Route path="/case/:escrow" element={<LegacyCase />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

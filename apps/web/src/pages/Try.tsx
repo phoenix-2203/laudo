@@ -197,13 +197,14 @@ export function TryPage() {
             <div className="small" style={{ marginTop: 20 }}>
               <p className="muted" style={{ marginBottom: 6 }}>{es ? 'Tus casos recientes en este navegador' : 'Your recent cases in this browser'}</p>
               <ul style={{ margin: 0, paddingLeft: 18 }}>
-                {recent.filter((r) => r.escrow !== demo?.escrow).map((r) => (
+                {recent.filter((r) => r.escrow !== demo?.escrow).slice(0, 5).map((r) => (
                   <li key={r.escrow}>
                     <Link className="mono" to={`/case/testnet/${r.escrow}`}>{r.escrow.slice(0, 6)}…{r.escrow.slice(-4)}</Link>
                     {r.outcome && <> · <Link to={`/award/testnet/${r.escrow}`}>{es ? 'laudo' : 'award'}</Link></>}
                   </li>
                 ))}
               </ul>
+              <p style={{ marginTop: 6 }}><Link to="/history">{es ? 'Ver todo el historial' : 'See the full history'}</Link></p>
             </div>
           )}
         </aside>

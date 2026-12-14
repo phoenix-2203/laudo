@@ -70,7 +70,7 @@ export interface RecentRun { escrow: string; at: string; wallet: string; outcome
 export function recentRuns(): RecentRun[] {
   try {
     const l = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
-    return Array.isArray(l) ? l.filter((x) => typeof x?.escrow === 'string').slice(0, 5) : []
+    return Array.isArray(l) ? l.filter((x) => typeof x?.escrow === 'string').slice(0, 50) : []
   } catch {
     return []
   }
@@ -78,7 +78,7 @@ export function recentRuns(): RecentRun[] {
 
 export function rememberRun(r: RecentRun) {
   try {
-    const l = [r, ...recentRuns().filter((x) => x.escrow !== r.escrow)].slice(0, 5)
+    const l = [r, ...recentRuns().filter((x) => x.escrow !== r.escrow)].slice(0, 50)
     localStorage.setItem(RECENT, JSON.stringify(l))
   } catch { /* ignore */ }
 }

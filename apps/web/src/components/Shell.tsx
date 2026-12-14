@@ -18,6 +18,7 @@ export function Shell({ children, right }: { children: ReactNode; right?: ReactN
           <nav className={`nav${open ? ' open' : ''}`} aria-label="Main" onClick={() => setOpen(false)}>
             <NavLink to="/try">{t('nav.try')}</NavLink>
             <NavLink to="/check">{t('nav.check')}</NavLink>
+            <NavLink to="/history">{t('nav.history')}</NavLink>
             <NavLink to="/proof">{t('nav.proof')}</NavLink>
             <NavLink to="/builders">{t('nav.builders')}</NavLink>
           </nav>
