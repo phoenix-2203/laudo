@@ -31,6 +31,23 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Light mode: same roles, daylight values. Lavender and sage deepen so text on paper stays readable. */
+:root[data-theme='light'] {
+  --night: #f7f4fb;
+  --plum: #ffffff;
+  --plum-2: #ece5f4;
+  --line: #d8cde6;
+  --lavender: #4837a2;
+  --lavender-deep: #5a43a8;
+  --sage: #3b6e4d;
+  --sage-deep: #2f5b3f;
+  --mist: #18121f;
+  --muted: #5f566b;
+  --danger: #b3261e;
+  --warn: #8a5a00;
+  color-scheme: light;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body { background: var(--night); }
@@ -70,6 +87,7 @@ code, .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; 
 .net.mainnet { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .lang { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: var(--r-s); padding: 4px 8px; font: inherit; font-size: 0.82rem; cursor: pointer; }
 .lang:hover { color: var(--mist); }
+.lang.theme { display: inline-grid; place-items: center; padding: 4px 7px; }
 
 /* the menu button only shows on phones */
 .top .btn.menu { display: none; }
@@ -207,7 +225,7 @@ pre.code .s { color: var(--sage); }
 pre.code .c { color: var(--muted); }
 
 /* ---------------------------------------------------------------- award (the laudo arbitral) */
-.award { background: var(--mist); color: var(--night); border-radius: 4px; padding: 56px clamp(24px, 6vw, 72px); max-width: 820px; margin: 40px auto; font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; }
+.award { background: #f3eef8; color: #18121f; border-radius: 4px; padding: 56px clamp(24px, 6vw, 72px); max-width: 820px; margin: 40px auto; font-family: var(--serif); font-size: 1.15rem; line-height: 1.6; }
 .award h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); text-align: center; }
 .award .sub { text-align: center; font-family: var(--sans); font-size: 0.9rem; color: #5b5266; margin-top: 8px; }
 .award hr { border: 0; border-top: 1px solid #cfc6da; margin: 32px 0; }
@@ -217,8 +235,9 @@ pre.code .c { color: var(--muted); }
 .award a { color: #5a43a8; }
 .award .accord { background: #e2dbea; height: 22px; }
 .award .accord .c { background: var(--lavender-deep); }
+:root[data-theme='light'] .award { background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(24, 18, 31, 0.08); }
 .award .accord .p { background: var(--sage-deep); }
-.award .accord .seam { background: var(--mist); }
+.award .accord .seam { background: #f3eef8; }
 .award .mark-row { display: flex; justify-content: center; margin-bottom: 18px; }
 .award .mono { font-size: 0.8rem; word-break: break-all; }
 @media print {
@@ -336,3 +355,10 @@ pre.code .c { color: var(--muted); }
 .hero { grid-template-columns: 1.25fr 1fr; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
 .local-value select.local-value-pick, .local-value select { width: auto; display: inline-block; font: inherit; font-size: 0.85rem; margin-left: 6px; padding: 2px 6px; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: var(--r-s); }
+
+/* Phones: keep the header on one row with the theme toggle */
+@media (max-width: 480px) {
+  .top .tools { gap: 6px; }
+  .top .net { display: none; }
+  .top .tools .btn { white-space: nowrap; }
+}
