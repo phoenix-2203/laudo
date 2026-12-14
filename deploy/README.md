@@ -36,5 +36,5 @@ curl -s https://<host>/health         # relayer address and balance, panels, las
 
 ```bash
 cd deploy/server && npm ci && npm test
-LAUDO_DATA=/tmp/laudo node server.mjs     # http://127.0.0.1:8787
+LAUDO_DATA=/tmp/laudo node server.mjs     # http://127.0.0.1:8797
 ```

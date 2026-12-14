@@ -18,7 +18,7 @@ import { join } from 'node:path'
 import { Horizon, Keypair, Operation, TransactionBuilder, rpc } from '@stellar/stellar-sdk'
 import { cleanPanel, panelProblems, relayRefusal } from './rules.mjs'
 
-const PORT = Number(process.env.PORT || 8787)
+const PORT = Number(process.env.PORT || 8797)
 const DATA = process.env.LAUDO_DATA || '/var/lib/laudo'
 const LAUDO = process.env.LAUDO_ID || 'CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65'
 const WALLET_WASM = '97ce047884106b1c6c3bb40b8973cc48db1c4dad95c9e20462bf2c701daa764e'
