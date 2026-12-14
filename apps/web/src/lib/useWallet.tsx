@@ -48,7 +48,7 @@ const DEMO_KEY = 'laudo.demoKey'
 
 function loadDemoKey(): Keypair | null {
   try {
-    const s = sessionStorage.getItem(DEMO_KEY)
+    const s = localStorage.getItem(DEMO_KEY)
     return s ? Keypair.fromSecret(s) : null
   } catch {
     return null
@@ -84,7 +84,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     useDemoKey: () =>
       attempt('demo', async () => {
         const kp = await fundedKeypair(loadDemoKey() ?? undefined)
-        try { sessionStorage.setItem(DEMO_KEY, kp.secret()) } catch { /* memory only */ }
+        try { localStorage.setItem(DEMO_KEY, kp.secret()) } catch { /* memory only */ }
         setDemo(kp)
         return kp.publicKey()
       }),

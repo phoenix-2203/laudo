@@ -18,7 +18,7 @@ const STEPS: Step[] = ['accounts', 'deploy', 'init', 'terms', 'fund', 'dispute',
 export function TryPage() {
   const w = useWallet()
   const { t, lang } = useT()
-  // A run survives a reload or a visit to another page (this tab only).
+  // A run survives a reload, a visit to another page, or a new tab in this browser.
   const [saved] = useState(loadRun)
   const [phase, setPhase] = useState<Phase>(() => (saved?.phase === 'setting' ? 'ready' : saved?.demo ? saved.phase : 'ready'))
   const [step, setStep] = useState<Step | null>(null)

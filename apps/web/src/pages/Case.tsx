@@ -238,6 +238,8 @@ function Actions({ e, s, stage, m, onDone }: { e: EscrowView; s: LaudoState; sta
   const [err, setErr] = useState('')
   const [bps, setBps] = useState(5000)
   const [uri, setUri] = useState('')
+  const [, setSaltTick] = useState(0)
+  const [backupErr, setBackupErr] = useState('')
   const reg = s.registration!
   const c = s.case
   const me = w.address
@@ -288,6 +290,9 @@ function Actions({ e, s, stage, m, onDone }: { e: EscrowView; s: LaudoState; sta
           })}>{es ? 'Sellar oferta' : 'Seal my offer'}</button>
         </div>,
       )
+    } else if (!myRevealed && localStorage.getItem(saltKey(round)) && !bothSealed) {
+      items.push(<OfferBackup key="backup" data={{ escrow: e.id, milestone: m, round, party: me, ...JSON.parse(localStorage.getItem(saltKey(round))!) }} es={es} />)
+      items.push(<p key="wait" className="muted small">{es ? 'Esperando a la otra parte.' : 'Waiting for the other side.'}</p>)
     } else if (bothSealed && !myRevealed) {
       const saved = localStorage.getItem(saltKey(round))
       items.push(saved
@@ -295,7 +300,27 @@ function Actions({ e, s, stage, m, onDone }: { e: EscrowView; s: LaudoState; sta
             const v = JSON.parse(saved) as { bps: number; salt: string }
             return (await L()).reveal_offer({ escrow: e.id, milestone: m, party: me, bps: v.bps, salt: Buffer.from(v.salt, 'hex') })
           })}>{es ? 'Revelar mi oferta' : 'Reveal my offer'}</button>
-        : <p key="nosalt" className="note warn small">{es ? 'La sal de tu oferta no está en este navegador.' : 'Your offer’s salt isn’t in this browser.'}</p>)
+        : (
+          <div key="nosalt" className="stack" style={{ ['--gap' as string]: '8px' }}>
+            <p className="note warn small">{es ? 'La clave de tu oferta sellada no está en este navegador. Si guardaste una copia, cárgala aquí.' : 'Your sealed offer’s key isn’t in this browser. If you saved a backup, load it here.'}</p>
+            <label className="small">{es ? 'Copia de tu oferta (.json)' : 'Your offer backup (.json)'}
+              <input type="file" accept=".json,application/json" onChange={async (x) => {
+                setBackupErr('')
+                const f = x.target.files?.[0]
+                if (!f) return
+                try {
+                  const v = JSON.parse(await f.text())
+                  if (v.escrow !== e.id || v.milestone !== m || v.round !== round || v.party !== me || !/^[0-9a-f]{64}$/.test(v.salt) || !Number.isInteger(v.bps)) throw new Error('mismatch')
+                  localStorage.setItem(saltKey(round), JSON.stringify({ bps: v.bps, salt: v.salt }))
+                  setSaltTick((n) => n + 1)
+                } catch {
+                  setBackupErr(es ? 'Ese archivo no es la copia de tu oferta para este caso, ronda y billetera.' : 'That file isn’t your offer backup for this case, round and wallet.')
+                }
+              }} />
+            </label>
+            {backupErr && <p className="error small" role="alert">{backupErr}</p>}
+          </div>
+        ))
     } else {
       items.push(<p key="wait" className="muted small">{es ? 'Esperando a la otra parte.' : 'Waiting for the other side.'}</p>)
     }
@@ -341,3 +366,24 @@ function Actions({ e, s, stage, m, onDone }: { e: EscrowView; s: LaudoState; sta
     </div>
   )
 }
+
+/** Download the secret half of a sealed offer, so it can be revealed from another device. */
+function OfferBackup({ data, es }: { data: { escrow: string; milestone: number; round: number; party: string; bps: number; salt: string }; es: boolean }) {
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ laudoOffer: 1, ...data }, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `laudo-offer-${data.escrow.slice(0, 6)}-round${data.round}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  return (
+    <div className="note small">
+      {es
+        ? 'Tu oferta está sellada. Para revelarla desde otro dispositivo, guarda una copia: contiene tu cifra, así que no la compartas.'
+        : 'Your offer is sealed. To reveal it from another device, save a backup: it holds your number, so don’t share it.'}{' '}
+      <button type="button" className="btn ghost small" onClick={save}>{es ? 'Descargar copia de mi oferta' : 'Download my offer backup'}</button>
+    </div>
+  )
+}
+

@@ -1,5 +1,6 @@
 // Keeps a Try it live run through a reload or a visit to another page.
-// The run (with the bots' throwaway testnet keys) stays in this tab only, in sessionStorage.
+// The run (with the bots' throwaway testnet keys) stays in this browser, in localStorage, so it
+// follows you into a new tab; it holds testnet keys only.
 // A short list of recent escrows stays in this browser, in localStorage, with no keys.
 import { Keypair } from '@stellar/stellar-sdk'
 import type { Demo } from './demo'
@@ -23,7 +24,7 @@ const unhex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (x) => parseI
 export function saveRun(r: SavedRun) {
   try {
     const d = r.demo
-    sessionStorage.setItem(RUN, JSON.stringify({
+    localStorage.setItem(RUN, JSON.stringify({
       ...r,
       demo: d && {
         ...d,
@@ -38,7 +39,7 @@ export function saveRun(r: SavedRun) {
 
 export function loadRun(): SavedRun | null {
   try {
-    const raw = sessionStorage.getItem(RUN)
+    const raw = localStorage.getItem(RUN)
     if (!raw) return null
     const o = JSON.parse(raw)
     const d = o.demo
@@ -62,7 +63,7 @@ export function loadRun(): SavedRun | null {
 }
 
 export function clearRun() {
-  try { sessionStorage.removeItem(RUN) } catch { /* ignore */ }
+  try { localStorage.removeItem(RUN) } catch { /* ignore */ }
 }
 
 export interface RecentRun { escrow: string; at: string; wallet: string; outcome?: string }
