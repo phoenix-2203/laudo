@@ -1,0 +1,9 @@
+{
+  "name": "laudo-server",
+  "private": true,
+  "type": "module",
+  "description": "Laudo's optional server: testnet fee relayer for passkey wallets, public panel list, case index.",
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "@stellar/stellar-sdk": "^16.4.1" }
+}
