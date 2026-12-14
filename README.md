@@ -21,6 +21,8 @@ the money, the escrow never freezes, and Trustless Work's code doesn't change.
 - **Demo video (2:45):** link added once it is uploaded.
 - **Check every claim in one command** (read-only, no wallet, about 20 seconds):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
+- **Every case so far:** [History](https://phoenix-2203.github.io/laudo/#/history) lists each Laudo case on testnet, read
+  from the chain, with its outcome, its split and a filter for one wallet.
 - **One real case, every transaction linked:** [a passkey wallet's case, decided by the panel](#a-real-case-step-by-step)
 - **Run records:** [`docs/runs/`](docs/runs/): all three endings from the live site, and all four Trustless Work escrow builds.
 - **For developers:** [Add Laudo to your escrows](https://phoenix-2203.github.io/laudo/#/builders), a one-line change,
@@ -202,7 +204,7 @@ Trustless Work's protocol fee and the platform fee come out of the escrow as usu
 | What | Address | |
 |---|---|---|
 | Laudo contract | [`CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65`](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65) | wasm sha256 `8f3b02f4…4a04b85`, the same as `stellar contract build` from this repo |
-| Website | https://phoenix-2203.github.io/laudo/ | Try it live, check an escrow, case pages, awards, proof, builders |
+| Website | https://phoenix-2203.github.io/laudo/ | Try it live, check an escrow, case pages, awards, [history](https://phoenix-2203.github.io/laudo/#/history), proof, builders |
 | Single-release (mainnet build) case, panel decided | [`CBX7RH4Q…`](https://stellar.expert/explorer/testnet/contract/CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ) | [run record](docs/runs/laudo2-testnet-2026-12-12.json) |
 | Single-release (Trustless Work API build) case, settled | [`CDIQOISY…`](https://stellar.expert/explorer/testnet/contract/CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7) | same |
 | Multi-release (mainnet build) case, default applied to milestone 1 only | [`CCOIPQE2…`](https://stellar.expert/explorer/testnet/contract/CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ) | same |

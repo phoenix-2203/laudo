@@ -23,6 +23,8 @@ llave puede mover el dinero sola, el escrow nunca queda congelado y el código d
 - **Video demo (2:45):** el enlace se agrega al subirlo.
 - **Verifica cada afirmación con un comando** (solo lectura, sin billetera, unos 20 segundos):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
+- **Todos los casos hasta ahora:** el [Historial](https://phoenix-2203.github.io/laudo/#/history) lista cada caso de Laudo en
+  testnet, leído de la cadena, con su resultado, su reparto y un filtro por billetera.
 - **Un caso real, cada transacción enlazada:** [el caso de una billetera con passkey, decidido por el panel](#un-caso-real-paso-a-paso)
 - **Registros de ejecución:** [`docs/runs/`](docs/runs/): los tres finales desde el sitio en vivo, y las cuatro versiones de escrow de Trustless Work.
 - **Para desarrolladores:** [Agrega Laudo a tus escrows](https://phoenix-2203.github.io/laudo/#/builders), un cambio de una línea,
