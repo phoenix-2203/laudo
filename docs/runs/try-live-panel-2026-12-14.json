@@ -1,0 +1,29 @@
+{
+  "network": "testnet",
+  "app": "https://laudo-beta.vercel.app/",
+  "ending": "panel",
+  "outcome": "The panel decided",
+  "at": "2026-12-14T16:38:34+00:00",
+  "escrow": "CAZLAOZGVORRZDCKKKLHSECBMSN2U73KWZLSZ4MXMOOCCSLS7SBCTGFQ",
+  "passkeyWallet": "CDHBIBIORAQYMPGU5MMG35CA2SDTGDQNI3A3XKHPBCPI5N67Y3I54O6I",
+  "txs": {
+    "accounts": "5b421e90f927e422e48d2e04862fccc31a12b3f4a61a1408b59f66935ae65d44",
+    "deploy": "ddb817fbf811b701fbbf66dc8e88baea6d8ab0faba9a2906c355a7bee53bcdc7",
+    "init": "7539490b1a59559a3e72161bef44be58fa996731c285c9aade35afd3870adc63",
+    "terms": "e835b87bcafc72503d3acb045bc42f41cd88fafb693ec361181e1118fdf987cf",
+    "fund": "140bc9c6acc3af5a8dcd9aa8da0828ba200820590637e789a7bbcb5942f0ab29",
+    "dispute": "23d4af60823e5b711d006ccc6d9bf0b2c2ced6c5c7c8a3d19ccc749a825ab6b6",
+    "open": "b4ef3a377042296cde1937fa7616c0420691cec07d0d4ceb581c8d3db8741b22",
+    "sealClient0": "5231f668737fdf4c406a38d8be1c954119ecc889ef77c78e1c1c06df7aefc5f8",
+    "sealYou0": "d57cb40aa5774c2220292dc951253999a0bee44dfac0766336b789508853fe52",
+    "revealClient0": "e6aa57d82b6d7d80ec7afde2ac2c64d5535e3111d0abde4ee3284d526afc1fe3",
+    "revealYou0": "009fe3feea3944d7ea4c1b644dd5ee1888baf377d179ceb13e202441eca910bb",
+    "evidenceClient": "49118458bfb9a96c9e5c7357cf2791faf2b6632734756f5f367821e8c97ae3f1",
+    "evidenceYou": "103319fa03e3d2325aea5387731bdba698483c8efda6894a753bcd32d24fd0fb",
+    "vote1": "75cb137f3ed98d1b2b8bc5498de14f624dedfe4775bdfcedaf312f5e8f086655",
+    "vote3": "d264ccff1f46044e484472ac6bb0cc7a0be9823f8c7155ce2a6653b3a9a7ff97",
+    "execute": "64d3e7dd153c5c9fb574a64d612b146af57a2a683646213b8a8d090b1462bfaf"
+  },
+  "pageErrors": [],
+  "note": "Run on the Vercel site; the passkey wallet's creation was paid by Laudo's relayer on the VPS (GCXRSV\u20262VAK)."
+}
