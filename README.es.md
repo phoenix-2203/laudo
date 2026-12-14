@@ -268,7 +268,7 @@ Límites conocidos, con honestidad:
 - **El keeper corre con el calendario de GitHub,** que puede atrasarse unos minutos. Cualquiera puede llamar a `execute` cuando quiera.
 - **Los paneles guardados viven en el navegador** que los guardó, hasta que se comparten como enlace o archivo. Aún nada clasifica a un panel.
 - **El valor de hoy es una guía, no una cotización.** Usa el último precio de Reflector; los feeds de testnet cubren menos monedas que mainnet.
-- **Una corrida de Probar en vivo se guarda en su pestaña,** al recargar o visitar otras páginas, pero no en una
+- **Una corrida de Pruébalo en vivo se guarda en su pestaña,** al recargar o visitar otras páginas, pero no en una
   pestaña nueva; los escrows recientes se listan en ese navegador de todos modos.
 - Laudo maneja escrows de hasta 8 partes y paneles de hasta 9 miembros.
 
