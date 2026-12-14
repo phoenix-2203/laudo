@@ -336,10 +336,12 @@ moneda local.
 
 Todo esto es plan, aún no construido:
 
-- **Siguiente:** desplegar Laudo en mainnet, y financiar allí el relayer y el keeper.
-- **Después:** el historial de cada miembro de panel leído de la cadena junto a la lista pública, y una comisión
-  opcional para el panel en los términos.
-- **Más adelante:** ofertas hechas y mostradas en moneda local, y más idiomas para el laudo.
+- **Siguiente:** desplegar Laudo en mainnet; financiar allí el relayer y el keeper; correr un primer caso real con una
+  plataforma construida sobre Trustless Work.
+- **Después:** una revisión de seguridad independiente antes de montos mayores; el historial de cada miembro de panel,
+  leído de la cadena, junto a la lista pública; una comisión opcional para el panel en los términos.
+- **Más adelante:** apelaciones a un panel más grande, con su propio plazo y quórum; ofertas hechas y mostradas en moneda
+  local; más idiomas para el laudo.
 
 ## Equipo
 

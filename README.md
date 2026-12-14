@@ -354,10 +354,12 @@ panels and a public list of them, the award in Turkish and Portuguese, and what 
 
 All of this is plan, not built yet:
 
-- **Next:** deploy Laudo to mainnet, and fund the relayer and the keeper there.
-- **Then:** each panel member's record read from the chain beside the public list, and an optional panel fee set in
-  the terms.
-- **Later:** offers made and shown in a local currency, and more languages for the award.
+- **Next:** deploy Laudo to mainnet; fund the relayer and the keeper there; run a first real case with a platform
+  built on Trustless Work.
+- **Then:** an independent security review before larger amounts; each panelist's track record, read from the chain,
+  beside the public panel list; an optional panel fee set in the terms.
+- **Later:** appeals to a larger panel, with its own window and quorum; offers made and shown in a local currency;
+  more languages for the award.
 
 ## Team
 
