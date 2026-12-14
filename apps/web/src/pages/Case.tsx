@@ -2,6 +2,7 @@ import { Buffer } from 'buffer'
 import { useState, type ReactElement } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Accord } from '../components/Accord'
+import { LocalValue } from '../components/LocalValue'
 import { Address } from '../components/Address'
 import { CheckForm } from '../components/CheckForm'
 import { SignIn } from '../components/SignIn'
@@ -163,6 +164,7 @@ export function CasePage() {
               <Fact k={es ? 'Plataforma' : 'Platform'} a={e.platform} net={net} />
               <Fact k="Admin" a={e.admin} net={net} />
               <dt>{es ? 'Monto' : 'Amount'}</dt><dd>{amount(e.amount)} {sym}</dd>
+              <dt>{es ? 'Valor hoy' : 'Worth today'}</dt><dd><LocalValue net={net} symbol={sym} units={e.amount} lang={lang} /></dd>
               {e.reason && (<><dt>{es ? 'Motivo de la disputa' : 'Dispute reason'}</dt><dd>“{e.reason}”</dd></>)}
             </dl>
           </section>
