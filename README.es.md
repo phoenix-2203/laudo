@@ -177,7 +177,7 @@ ejecución [`fec0a7c1…`](https://stellar.expert/explorer/testnet/tx/fec0a7c1a7
 | **Disputas de hitos en un grant o premio de hackathon:** un panel de revisores decide un hito; los demás siguen fluyendo | Plataformas de grants, recompensas y hackathons | **En vivo** en testnet: multi-release, [registro](docs/runs/laudo2-testnet-2026-12-12.json) |
 | **Ver quién puede mover el dinero** de cualquier escrow de Trustless Work, en testnet o mainnet | Quien vaya a financiar un escrow | **En vivo:** [Revisar un escrow](https://uselaudo.vercel.app/#/check) |
 | **Presupuestos de contribuidores con un panel de responsables**, sin multisig que coordinar | DAOs y grupos de trabajo | Plan |
-| **Un panel que la plataforma reutiliza:** se guarda una vez, se comparte como enlace o archivo y se revisa contra un escrow antes de firmar los términos | Plataformas y DAOs | **En vivo**, primer paso: [Builders](https://uselaudo.vercel.app/#/builders) |
+| **Un panel que la plataforma reutiliza:** se guarda una vez, se comparte como enlace, archivo o en una lista pública, y se revisa contra un escrow antes de firmar los términos | Plataformas y DAOs | **En vivo**, primer paso: [Builders](https://uselaudo.vercel.app/#/builders) |
 | **Un keeper** que cierra solo los casos listos | Todos los anteriores | **En vivo** en testnet: [`keeper.yml`](.github/workflows/keeper.yml) |
 | **El laudo en el idioma de las partes:** inglés, español, turco o portugués, como enlace | Partes y plataformas de LatAm y Türkiye | **En vivo:** [un laudo en turco](https://uselaudo.vercel.app/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL?lang=tr) |
 | **Despliegue en mainnet** | Todos los anteriores | Plan |

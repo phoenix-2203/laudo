@@ -173,7 +173,7 @@ and **the default split paid when nobody acted** ([record](docs/runs/try-live-si
 | **Milestone disputes on a grant or hackathon prize:** a panel of reviewers decides one milestone; the others keep flowing | Grant, bounty and hackathon platforms | **Live** on testnet: multi-release, [run record](docs/runs/laudo2-testnet-2026-12-12.json) |
 | **Check who can move the money** in any Trustless Work escrow, testnet or mainnet | Anyone about to fund an escrow | **Live:** [Check an escrow](https://uselaudo.vercel.app/#/check) |
 | **Contributor budgets with a panel of stewards**, without a multisig to coordinate | DAOs and working groups | Plan |
-| **A panel a platform reuses:** saved once, shared as a link or a file, checked against an escrow before the terms are signed | Platforms and DAOs | **Live**, first step: [Builders](https://uselaudo.vercel.app/#/builders) |
+| **A panel a platform reuses:** saved once, shared as a link or a file or on a public list, checked against an escrow before the terms are signed | Platforms and DAOs | **Live**, first step: [Builders](https://uselaudo.vercel.app/#/builders) |
 | **A keeper** that closes ready cases on its own | Everyone above | **Live** on testnet: [`keeper.yml`](.github/workflows/keeper.yml) |
 | **The award in the parties' language:** English, Spanish, Turkish or Portuguese, as a link | Parties and platforms in LatAm and Türkiye | **Live:** [an award in Turkish](https://uselaudo.vercel.app/#/award/testnet/CBBEMZZZF4SHRRMHKUUGZBFFKQEMEHKV7K7OAEECPPHHO7BFS4X4Q3SL?lang=tr) |
 | **Mainnet deployment** | Everyone above | Plan |
