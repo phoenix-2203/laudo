@@ -2,6 +2,8 @@ import { PasskeyKit } from 'passkey-kit'
 import { LocalStorageAdapter } from 'passkey-kit/storage'
 import { Keypair, contract, type Transaction } from '@stellar/stellar-sdk'
 import { config } from '../config'
+import { TransactionBuilder } from '@stellar/stellar-sdk'
+import { relay, relayerAddress } from './api'
 import { fundedKeypair, submitCall } from './submit'
 
 // Passkey Kit's canonical smart-wallet WASM (binver 1.1.0), installed on testnet and mainnet.
@@ -23,10 +25,10 @@ function getKit() {
 // ---- Fees -------------------------------------------------------------------
 // A passkey wallet holds no XLM and cannot be a transaction source. Passkey Kit's
 // hosted relayer only sponsors calls into the wallet itself, not calls to Laudo.
-// On testnet, the browser keeps a throwaway account funded by friendbot to pay
-// fees; the passkey still signs every authorization. On mainnet this is the job
-// of a fee-sponsoring relayer (OpenZeppelin Relayer Channels behind a proxy that
-// allows Laudo's functions), which is not set up here.
+// Laudo's own relayer (deploy/server, when VITE_API_URL is set and it's up) pays the
+// fee for calls into Laudo and for the wallet deploy; the passkey still signs every
+// authorization, and the relayer can't sign one for anyone. Without it, the browser
+// keeps a throwaway testnet account funded by Friendbot to pay fees.
 const FEE_KEY = 'laudo.feePayer'
 
 export async function feePayer(): Promise<Keypair> {
@@ -37,15 +39,25 @@ export async function feePayer(): Promise<Keypair> {
   return kp
 }
 
+/** The account that pays fees: Laudo's relayer if it's up, else this browser's testnet account. */
 export async function feePayerAddress() {
-  return (await feePayer()).publicKey()
+  return (await relayerAddress()) ?? (await feePayer()).publicKey()
+}
+
+/** Pay for one call whose authorizations are signed: through the relayer if it's up. */
+async function pay(envelope: string | Transaction): Promise<string> {
+  if (await relayerAddress()) {
+    const x = typeof envelope === 'string' ? envelope : envelope.toXDR()
+    return (await relay(x)).hash
+  }
+  return submitCall(typeof envelope === 'string' ? (TransactionBuilder.fromXDR(envelope, config.passphrase) as Transaction) : envelope, await feePayer())
 }
 
 /** Create a passkey and a smart wallet secured by it. Returns the wallet address (C...). */
 export async function createPasskeyWallet(name: string): Promise<string> {
   const k = getKit()
   const created = await k.createWallet('Laudo', name)
-  const hash = await submitCall(created.signedTx, await feePayer())
+  const hash = await pay(created.signedTx)
   await k.confirmWalletCreation(created, hash)
   const { contractId } = await k.connectWallet({ keyId: created.keyIdBase64 })
   return contractId
@@ -69,8 +81,8 @@ export async function signWithPasskey(tx: contract.AssembledTransaction<unknown>
   if (tx.needsNonInvokerSigningBy().includes(wallet)) await k.sign(tx)
 }
 
-/** Sign with the passkey, then submit with the fee account. */
+/** Sign with the passkey, then submit: the relayer pays the fee, or this browser's fee account. */
 export async function sendWithPasskey(tx: contract.AssembledTransaction<unknown>): Promise<string> {
   await signWithPasskey(tx)
-  return submitCall(tx.built as Transaction, await feePayer())
+  return pay(tx.built as Transaction)
 }

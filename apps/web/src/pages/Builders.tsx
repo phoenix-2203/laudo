@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { config, NETS } from '../config'
 import { Address } from '../components/Address'
+import { API_URL } from '../config'
+import { keepPanelToken, listPanels, myPanelTokens, publishPanel, unpublishPanel, type PublishedPanel } from '../lib/api'
 import { getEscrow, isContractId } from '../lib/chain'
 import { useT } from '../lib/i18n'
 import {
@@ -25,6 +27,25 @@ export function BuildersPage() {
   const [incoming, setIncoming] = useState<SavedPanel | null>(null)
   const [escrowId, setEscrowId] = useState('')
   const [check, setCheck] = useState<{ busy?: boolean; msg?: string; bad?: boolean } | null>(null)
+  const [published, setPublished] = useState<PublishedPanel[] | null>(null)
+  const [pubMsg, setPubMsg] = useState<{ msg: string; bad?: boolean } | null>(null)
+  const [tokens, setTokens] = useState(myPanelTokens)
+  useEffect(() => { if (API_URL) listPanels().then(setPublished).catch(() => setPublished(null)) }, [])
+  const publish = async () => {
+    setPubMsg(null)
+    try {
+      const r = await publishPanel(current)
+      keepPanelToken(r.id, r.deleteToken); setTokens(myPanelTokens())
+      setPublished(await listPanels())
+      setPubMsg({ msg: es ? 'Publicado. Cualquier plataforma puede usarlo desde la lista de abajo.' : 'Published. Any platform can use it from the list below.' })
+    } catch (e) { setPubMsg({ msg: (e as Error).message, bad: true }) }
+  }
+  const unpublish = async (id: string) => {
+    try {
+      await unpublishPanel(id, tokens[id]); keepPanelToken(id, null); setTokens(myPanelTokens())
+      setPublished(await listPanels())
+    } catch (e) { setPubMsg({ msg: (e as Error).message, bad: true }) }
+  }
 
   const members = useMemo(() => parseMembers(membersText), [membersText])
   const real = members.length > 0
@@ -191,7 +212,9 @@ await (await laudo.open_case({ escrow: escrowId, milestone: 0 })).signAndSend()
                 <button type="button" className="btn ghost small" disabled={problems.length > 0} onClick={() => copy('link', shareLink(current))}>{copied === 'link' ? (es ? 'Enlace copiado' : 'Link copied') : (es ? 'Copiar enlace para compartir' : 'Copy share link')}</button>
                 <button type="button" className="btn ghost small" disabled={problems.length > 0} onClick={() => download(current)}>{es ? 'Descargar' : 'Download'}</button>
                 {saved.some((p) => p.name === name) && <button type="button" className="btn quiet small" onClick={() => remove(name)}>{es ? 'Borrar' : 'Delete'}</button>}
+                {API_URL && published && <button type="button" className="btn ghost small" disabled={problems.length > 0} onClick={() => void publish()}>{es ? 'Publicar en la lista pública' : 'Publish to the public list'}</button>}
               </div>
+              {pubMsg && <p className="small" role="status" style={{ color: pubMsg.bad ? 'var(--warn, #E8A87C)' : 'var(--sage)' }}>{pubMsg.msg}</p>}
             </div>
           )}
           <label className="small muted">{es ? 'Importar un archivo de panel' : 'Import a panel file'}
@@ -213,6 +236,33 @@ await (await laudo.open_case({ escrow: escrowId, milestone: 0 })).signAndSend()
           <Code s={step1} copied={copied === '1'} onCopy={() => copy('1', step1)} es={es} />
           <Code s={step2} copied={copied === '2'} onCopy={() => copy('2', step2)} es={es} />
           <Code s={step3} copied={copied === '3'} onCopy={() => copy('3', step3)} es={es} />
+          {published && (
+            <section className="panel flat" style={{ marginTop: 8 }}>
+              <h3 style={{ marginBottom: 6 }}>{es ? 'Paneles publicados' : 'Published panels'}</h3>
+              <p className="small muted" style={{ marginBottom: 12 }}>
+                {es ? 'Paneles que otras plataformas publicaron para reutilizar. Elige uno para cargar sus miembros y términos aquí; nada se firma hasta que registras los términos.' : 'Panels other platforms published to reuse. Pick one to load its members and terms here; nothing is signed until you register the terms.'}
+              </p>
+              {published.length === 0 ? <p className="small muted">{es ? 'Aún no hay ninguno. Guarda un panel y publícalo.' : 'None yet. Save a panel and publish it.'}</p> : (
+                <table>
+                  <thead><tr><th>{es ? 'Panel' : 'Panel'}</th><th>{es ? 'Miembros' : 'Members'}</th><th>{es ? 'Quórum' : 'Quorum'}</th><th>{es ? 'Plazos' : 'Windows'}</th><th></th></tr></thead>
+                  <tbody>
+                    {published.slice(0, 30).map((p) => (
+                      <tr key={p.id}>
+                        <td>{p.name}</td>
+                        <td className="small">{p.members.length}</td>
+                        <td className="small">{p.quorum} / {p.members.length}</td>
+                        <td className="small">{p.evidenceDays} + {p.voteDays} {es ? 'días' : 'days'}</td>
+                        <td className="small" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <button type="button" className="btn quiet small" onClick={() => load(p)}>{es ? 'Usar' : 'Use'}</button>
+                          {tokens[p.id] && <> <button type="button" className="btn quiet small" onClick={() => void unpublish(p.id)}>{es ? 'Retirar' : 'Unpublish'}</button></>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          )}
           <p className="small muted">
             {es
               ? 'Los paneles guardados viven en este navegador. Compártelos como enlace o archivo para que otra plataforma use el mismo panel; nada se publica en la cadena hasta que registras los términos.'

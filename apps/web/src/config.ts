@@ -53,3 +53,6 @@ export type Kind = 'SingleMain' | 'SingleDevelop' | 'MultiMain' | 'MultiDevelop'
 
 /** The escrow build Trustless Work's API deploys on testnet; Try it live uses it. */
 export const TW_API_TESTNET_WASM = '20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3'
+
+/** Laudo's optional server (fee relayer, public panels, case index). Empty: the site works without it. */
+export const API_URL = ((env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '')

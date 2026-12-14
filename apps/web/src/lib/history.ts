@@ -2,7 +2,7 @@
 // plus Laudo's own "opened" events for anything newer, then get_case for any case still open.
 // Testnet RPC keeps about 7 days of events, which is why the index exists.
 import { scValToNative } from '@stellar/stellar-sdk'
-import { NETS, type Net } from '../config'
+import { API_URL, NETS, type Net } from '../config'
 import { getLaudoState, server, type CaseView } from './chain'
 
 export interface CaseRow {
@@ -28,10 +28,11 @@ function fromIndex(x: IndexCase): CaseRow {
   }
 }
 
-/** The keeper's index of every case; empty if it can't be fetched. */
+/** The keeper's index of every case: from Laudo's server if it's up (updated every minute), else the data branch. */
 async function loadIndex(laudo: string): Promise<CaseRow[]> {
   try {
-    const r = await fetch(INDEX_URL, { cache: 'no-cache' })
+    const live = API_URL ? await fetch(`${API_URL}/cases`, { signal: AbortSignal.timeout(4000) }).catch(() => null) : null
+    const r = live?.ok ? live : await fetch(INDEX_URL, { cache: 'no-cache' })
     if (!r.ok) return []
     const j = await r.json() as { laudo?: string; cases?: IndexCase[] }
     return j.laudo === laudo && Array.isArray(j.cases) ? j.cases.map(fromIndex) : []
