@@ -1,0 +1,49 @@
+name: keeper
+
+# Closes Laudo cases on testnet once they are ready (quorum reached or voting window passed).
+# Anyone may call Laudo's `execute`; this just makes sure someone does.
+# It uses no secrets: each run makes a throwaway testnet account with Friendbot to pay fees.
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/testnet/keeper.mjs', '.github/workflows/keeper.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scripts/testnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/testnet/package-lock.json
+      - run: npm ci
+      # Cases the keeper has seen stay in this file between runs, so a case with a voting
+      # window longer than the RPC's event history is still closed on time.
+      - uses: actions/cache/restore@v4
+        with:
+          path: scripts/testnet/keeper-cases.json
+          key: keeper-cases-${{ github.run_id }}
+          restore-keys: keeper-cases-
+      - run: node keeper.mjs
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: scripts/testnet/keeper-cases.json
+          key: keeper-cases-${{ github.run_id }}

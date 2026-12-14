@@ -1,7 +1,7 @@
 """Run a real Laudo case on Stellar testnet through the website, signed with a passkey.
 
 Usage:
-  python3 scripts/e2e/try-live.py [--ending panel|settle|silence] [--app URL] [--shots DIR]
+  python3 scripts/e2e/try-live.py [--ending panel|settle|silence|walk-away] [--app URL] [--shots DIR]
 
 Default app: the live site, https://phoenix-2203.github.io/laudo/
 Needs: pip install playwright && playwright install chromium
@@ -16,7 +16,7 @@ import argparse, datetime, json, os, pathlib, sys, time
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--ending", choices=["panel", "settle", "silence"], default="panel")
+ap.add_argument("--ending", choices=["panel", "settle", "silence", "walk-away"], default="panel")
 ap.add_argument("--app", default="https://phoenix-2203.github.io/laudo/")
 ap.add_argument("--shots", default="")
 args = ap.parse_args()
@@ -63,6 +63,19 @@ def main():
         print(f"escrow set up ({time.time() - t0:.0f} s)", flush=True)
         shot("2-choose")
 
+        if args.ending == "walk-away":
+            # Leave the case open and close the tab: the keeper (scripts/testnet/keeper.mjs)
+            # should close it once the voting window has passed.
+            run = json.loads(panel.get_attribute("data-run"))
+            out = ROOT / "docs" / "runs" / f"try-live-walk-away-{datetime.date.today().isoformat()}.json"
+            out.write_text(json.dumps({
+                "network": "testnet", "app": APP, "ending": "walk-away", "outcome": "left open for the keeper",
+                "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+                "escrow": run["escrow"], "passkeyWallet": run["judge"], "txs": run["txs"], "pageErrors": errors,
+            }, indent=2) + "\n")
+            print("left the case open; run record:", out.relative_to(ROOT))
+            b.close()
+            sys.exit(0 if not errors else 1)
         if args.ending == "settle":
             panel.get_by_role("button", name="Make a sealed offer").click()
             page.locator("#ask").fill("3000")  # below every client limit, so the offers overlap

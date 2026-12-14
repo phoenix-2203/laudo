@@ -69,7 +69,7 @@ const runs = []
 for (const f of readdirSync(join(ROOT, 'docs', 'runs')).filter((f) => f.endsWith('.json')).sort()) {
   const rec = JSON.parse(readFileSync(join(ROOT, 'docs', 'runs', f), 'utf8'))
   if (rec.runs) for (const [kind, r] of Object.entries(rec.runs)) runs.push({ file: f, label: kind, ...r })
-  else runs.push({ file: f, label: `Try it live (${rec.ending})`, ...rec })
+  else runs.push({ file: f, label: rec.ending === "walk-away" ? "Try it live, left open, closed by the keeper" : `Try it live (${rec.ending})`, ...rec })
 }
 for (const r of runs) {
   const wasm = sha(await NET.testnet.rpc.getContractWasmByContractId(r.escrow))

@@ -1,0 +1,21 @@
+{
+  "network": "testnet",
+  "app": "https://phoenix-2203.github.io/laudo/",
+  "ending": "walk-away",
+  "outcome": "The default split was paid",
+  "at": "2026-12-14T14:04:14+00:00",
+  "escrow": "CCJAFBFJ2OQCGDXKNOA4BYQQGS2JKAYGFKLAQXILM4MIJ4P4VAGRK7HW",
+  "passkeyWallet": "CBXXELS7BAEFKV3UTQ6ECJPMPAYN2ZEUTI2K6YRENRDF5UJDECV4U2N2",
+  "txs": {
+    "accounts": "8459408e0b1bb826ef04ce9b4c7078c92f466e2a55257e399263ce8c74673c01",
+    "deploy": "3e378620e56ed9bf99dae5c3abc57925e716ee9225cfb72f5cb5ec70420f01a5",
+    "init": "19251b605d234d618891737f11a382c73f91d4d7abf9bf7df9c6bafaaed53dbf",
+    "terms": "482f0979b1d6d83d500e5a506cf7da209222730aa4ea8ce2d94a7d40be8e048d",
+    "fund": "dc61f146f8ec5943177230200f253451159f295d186ebc758caedbe0cd9228ad",
+    "dispute": "73b15ffe457c992b120484fe10fe0b1794ca629202e61855072908d67028b6c9",
+    "open": "f31847c18cf0a142660af0101567c68ca10b296356ee174fd4284b410f3a5526",
+    "keeper-execute": "240284524c93a8587fe2ef55838e850fae22ad3f255bd5dd56103f36bfb59de9"
+  },
+  "pageErrors": [],
+  "note": "The visitor left after the case opened. The keeper closed it once the voting window passed."
+}
