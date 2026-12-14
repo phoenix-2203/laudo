@@ -7,7 +7,8 @@
 //   1. the Laudo contract on testnet runs the code in this repo (wasm sha256),
 //   2. the Trustless Work escrow code vendored for the tests is byte-for-byte what is pinned,
 //      and the multi-release build is the one live on Stellar mainnet,
-//   3. every case in docs/runs: the escrow runs a known Trustless Work build, Laudo's own record
+//   3. the Reflector price feeds the case page reads (XLM in USD, USD in BRL) answer on testnet,
+//   4. every case in docs/runs: the escrow runs a known Trustless Work build, Laudo's own record
 //      of the case shows the recorded outcome, and every listed transaction succeeded.
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
@@ -49,7 +50,20 @@ const multi = sums.find(([, f]) => f === 'escrow_multi_release_v2.wasm')[0]
 const code = await NET.mainnet.rpc.getLedgerEntries(xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(multi, 'hex') })))
 ok('That multi-release build is live on Stellar mainnet', code.entries.length === 1, `wasm ${multi.slice(0, 12)}…`)
 
-// --- 3. Every recorded case
+// --- 3. Reflector, read by the case page for "worth today" (apps/web/src/lib/reflector.ts)
+{
+  const src = readFileSync(join(ROOT, 'apps', 'web', 'src', 'lib', 'reflector.ts'), 'utf8')
+  const crypto = src.match(/testnet: \{ crypto: '([A-Z0-9]+)', fiat: '([A-Z0-9]+)'/)
+  const other = (c) => xdr.ScVal.scvVec([xdr.ScVal.scvSymbol('Other'), xdr.ScVal.scvSymbol(c)])
+  for (const [id, code] of [[crypto[1], 'XLM'], [crypto[2], 'BRL']]) {
+    let p = null
+    try { p = await read(id, 'lastprice', [other(code)]) } catch { /* reported below */ }
+    const age = p ? Math.round(Date.now() / 1000 - Number(p.timestamp)) : null
+    ok(`Reflector on testnet prices ${code} in USD`, !!p && p.price > 0n && age < 86_400, p ? `${(Number(p.price) / 1e14).toFixed(4)} USD, ${Math.round(age / 60)} min old` : 'no price')
+  }
+}
+
+// --- 4. Every recorded case
 async function read(id, method, args) {
   const src = Keypair.random().publicKey()
   const tx = new TransactionBuilder(new (await import('@stellar/stellar-sdk')).Account(src, '0'), { fee: '100', networkPassphrase: NET.testnet.pass })

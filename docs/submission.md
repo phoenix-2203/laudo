@@ -30,19 +30,22 @@ Trustless Work's code doesn't change.
 It handles all four Trustless Work v2 escrow builds and is tested against their real code (24 contract tests). People
 sign in with a passkey through Passkey Kit smart wallets: no extension, no seed phrase. Try it live runs a real case on
 Stellar testnet in about three minutes, ending any of the three ways, and a read-only judge check verifies every
-on-chain claim (29/29).
+on-chain claim (34/34). A keeper closes every ready case on testnet every 10 minutes. Platforms can save a panel and
+share it as a link, the award reads in English, Spanish, Turkish or Portuguese, and the case page shows what an escrow
+is worth today in a local currency, priced by Reflector.
 
 ## What makes it different
 
 - Settle first: sealed offers meet in the middle before any panel is involved.
 - No key can move the money: a contract with no admin; decisions need a quorum.
-- Every case ends: settled, decided or the default split, callable by anyone.
+- Every case ends: settled, decided or the default split, callable by anyone, and a keeper does it on schedule.
 - Plugs into Trustless Work as it is: all four v2 builds, a one-field change for platforms.
 - Passkey sign-in, no seed phrase.
 
 ## Ecosystem tools used
 
-Trustless Work (escrows; Laudo is their dispute resolver) and Passkey Kit / Smart Wallets (passkey sign-in and signing).
+Trustless Work (escrows; Laudo is their dispute resolver), Passkey Kit / Smart Wallets (passkey sign-in and signing) and
+Reflector (an escrow's value in a local currency on the case page).
 
 ## Links
 
