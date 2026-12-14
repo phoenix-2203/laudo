@@ -208,7 +208,7 @@ La comisión del protocolo de Trustless Work y la de la plataforma salen del esc
 | Qué | Dirección | |
 |---|---|---|
 | Contrato Laudo | [`CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65`](https://stellar.expert/explorer/testnet/contract/CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65) | sha256 del wasm `8f3b02f4…4a04b85`, igual a `stellar contract build` de este repo |
-| Sitio web | https://phoenix-2203.github.io/laudo/ | Pruébalo en vivo, revisar un escrow, casos, laudos, pruebas, integrar |
+| Sitio web | https://phoenix-2203.github.io/laudo/ | Pruébalo en vivo, revisar un escrow, casos, laudos, [historial](https://phoenix-2203.github.io/laudo/#/history), pruebas, integrar |
 | Caso single-release (versión de mainnet), decidió el panel | [`CBX7RH4Q…`](https://stellar.expert/explorer/testnet/contract/CBX7RH4QRXQUWSBILSQDBI76KRWBFNL6WND52PUH5GY3J4L2TG4ZOWJZ) | [registro](docs/runs/laudo2-testnet-2026-12-12.json) |
 | Caso single-release (versión de la API de Trustless Work), acuerdo | [`CDIQOISY…`](https://stellar.expert/explorer/testnet/contract/CDIQOISYZQJUHNWDJJ6QTEJAALXIQ7M762ZLKPU5CBUXC7FXAZE5TGE7) | ídem |
 | Caso multi-release (versión de mainnet), reparto por defecto solo en el hito 1 | [`CCOIPQE2…`](https://stellar.expert/explorer/testnet/contract/CCOIPQE2THDVCCKM4CL67QEH3ZR7HDBLNIJ3KRDR3NOXOEE4JPNPGRDQ) | ídem |
