@@ -10,23 +10,28 @@ import {
 import { explain } from '../lib/errors'
 import { pct } from '../lib/format'
 import { useT, type I18nKey } from '../lib/i18n'
+import { clearRun, loadRun, recentRuns, rememberRun, saveRun, type Phase } from '../lib/tryStore'
 import { useWallet } from '../lib/useWallet'
 
 const STEPS: Step[] = ['accounts', 'deploy', 'init', 'terms', 'fund', 'dispute', 'open']
-type Phase = 'ready' | 'setting' | 'choose' | 'offer' | 'panel' | 'silence' | 'done'
 
 export function TryPage() {
   const w = useWallet()
   const { t, lang } = useT()
-  const [phase, setPhase] = useState<Phase>('ready')
+  // A run survives a reload or a visit to another page (this tab only).
+  const [saved] = useState(loadRun)
+  const [phase, setPhase] = useState<Phase>(() => (saved?.phase === 'setting' ? 'ready' : saved?.demo ? saved.phase : 'ready'))
   const [step, setStep] = useState<Step | null>(null)
-  const [demo, setDemo] = useState<Demo | null>(null)
+  const [demo, setDemo] = useState<Demo | null>(saved?.demo ?? null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [ask, setAsk] = useState(7000)
-  const [noDeal, setNoDeal] = useState(false)
-  const [evidence, setEvidence] = useState('')
-  const [filed, setFiled] = useState(false)
+  const [noDeal, setNoDeal] = useState(saved?.noDeal ?? false)
+  const [evidence, setEvidence] = useState(saved?.evidence ?? '')
+  const [filed, setFiled] = useState(saved?.filed ?? false)
+  const [recent, setRecent] = useState(recentRuns)
+  const [copied, setCopied] = useState(false)
+  const [interrupted] = useState(saved?.phase === 'setting')
   const [left, setLeft] = useState<number | null>(null)
   const [result, setResult] = useState<CaseView | null>(null)
   const top = useRef<HTMLDivElement>(null)
@@ -37,9 +42,17 @@ export function TryPage() {
     top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   }, [phase])
 
+  // Save after every change, and again when a step adds a transaction to the run.
+  const state = useRef({ demo, phase, noDeal, filed, evidence, pending: busy })
+  state.current = { demo, phase, noDeal, filed, evidence, pending: busy }
+  const persist = () => saveRun(state.current)
+  useEffect(persist, [demo, phase, noDeal, filed, evidence, busy])
+
   const run = async (label: string, f: () => Promise<void>) => {
     setError('')
     setBusy(label)
+    state.current.pending = label
+    persist()
     try {
       await f()
     } catch (e) {
@@ -47,6 +60,8 @@ export function TryPage() {
     } finally {
       setBusy('')
       setLeft(null)
+      state.current.pending = ''
+      persist()
     }
   }
 
@@ -54,13 +69,32 @@ export function TryPage() {
     const s = await getLaudoState('testnet', d.escrow)
     setResult(s.case)
     setPhase('done')
+    if (s.case) {
+      rememberRun({ escrow: d.escrow, at: new Date().toISOString(), wallet: d.judge, outcome: s.case.outcome })
+      setRecent(recentRuns())
+    }
   }
+
+  // Coming back to a saved run: read where the case is now and pick up anything that was running.
+  useEffect(() => {
+    const d = saved?.demo
+    if (!d?.escrow) return
+    void (async () => {
+      const s = await getLaudoState('testnet', d.escrow).catch(() => null)
+      if (s?.case && s.case.outcome !== 'Open') return run('resume', () => finish(d))
+      if (saved.pending === 'votes') return panelDecides()
+      if (saved.phase === 'silence') return silence()
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const start = () =>
     run('setup', async () => {
       setPhase('setting')
       const d = await setUp(w.address, w.authorize, setStep)
       setDemo(d)
+      rememberRun({ escrow: d.escrow, at: new Date().toISOString(), wallet: w.address })
+      setRecent(recentRuns())
       setStep(null)
       setPhase('choose')
     }).then(() => setPhase((p) => (p === 'setting' ? 'ready' : p)))
@@ -114,8 +148,18 @@ export function TryPage() {
     })
 
   const reset = () => {
+    clearRun()
     setPhase('ready'); setDemo(null); setResult(null); setNoDeal(false); setFiled(false); setEvidence(''); setError('')
   }
+  const copyEscrow = () => {
+    if (!demo) return
+    void navigator.clipboard?.writeText(demo.escrow)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+  // Signing steps need the wallet this case was set up with.
+  const otherWallet = !!(demo && w.address && w.address !== demo.judge)
+  const needsWallet = !!demo && phase !== 'done'
 
   const es = lang === 'es'
   const done = (s: Step) => STEPS.indexOf(s) < (step ? STEPS.indexOf(step) : demo ? STEPS.length : -1)
@@ -142,18 +186,52 @@ export function TryPage() {
           </ol>
           {demo && (
             <p className="small muted">
-              {es ? 'Escrow' : 'Escrow'} <Address a={demo.escrow} />{' · '}
+              {es ? 'Escrow' : 'Escrow'} <Address a={demo.escrow} />{' '}
+              <button type="button" className="btn quiet small" onClick={copyEscrow} aria-label={es ? 'Copiar la dirección del escrow' : 'Copy the escrow address'}>
+                {copied ? (es ? 'Copiada' : 'Copied') : (es ? 'Copiar' : 'Copy')}
+              </button>{' · '}
               <Link to={`/case/testnet/${demo.escrow}`}>{es ? 'Ver el caso' : 'Open the case'}</Link>
             </p>
+          )}
+          {recent.filter((r) => r.escrow !== demo?.escrow).length > 0 && (
+            <div className="small" style={{ marginTop: 20 }}>
+              <p className="muted" style={{ marginBottom: 6 }}>{es ? 'Tus casos recientes en este navegador' : 'Your recent cases in this browser'}</p>
+              <ul style={{ margin: 0, paddingLeft: 18 }}>
+                {recent.filter((r) => r.escrow !== demo?.escrow).map((r) => (
+                  <li key={r.escrow}>
+                    <Link className="mono" to={`/case/testnet/${r.escrow}`}>{r.escrow.slice(0, 6)}…{r.escrow.slice(-4)}</Link>
+                    {r.outcome && <> · <Link to={`/award/testnet/${r.escrow}`}>{es ? 'laudo' : 'award'}</Link></>}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </aside>
 
         <section className="panel" aria-live="polite" data-run={demo ? JSON.stringify({ escrow: demo.escrow, judge: w.address, txs: demo.txs }) : undefined}>
-          {!w.address && (
+          {interrupted && !demo && (
+            <p className="note warn" style={{ marginBottom: 16 }}>
+              {es ? 'La página se cerró mientras se creaba el escrow, así que empieza de nuevo. Nada de lo que se alcanzó a crear usa dinero real.' : 'The page closed while the escrow was being set up, so start again. Nothing set up so far uses real money.'}
+            </p>
+          )}
+          {!w.address && (!demo || ['choose', 'offer', 'panel'].includes(phase)) && (
             <>
+              {needsWallet && (
+                <p className="note" style={{ marginBottom: 16 }}>
+                  {es ? 'Tu caso sigue aquí. Vuelve a entrar con la misma billetera ' : 'Your case is still here. Sign in again with the same wallet '}
+                  (<Address a={demo!.judge} />){es ? ' para firmar los pasos que te tocan.' : ' to sign the steps that are yours.'}
+                </p>
+              )}
               <h3 style={{ marginBottom: 16 }}>{t('try.who')}</h3>
               <SignIn />
             </>
+          )}
+          {otherWallet && phase !== 'done' && (
+            <div className="note warn" style={{ marginBottom: 16 }}>
+              {es ? 'Este caso es de otra billetera (' : 'This case belongs to another wallet ('}<Address a={demo!.judge} />
+              {es ? '). Entra con esa para firmar, o empieza un caso nuevo.' : '). Sign in with that one to sign, or start a new case.'}{' '}
+              <button type="button" className="btn ghost small" onClick={reset}>{es ? 'Empezar un caso nuevo' : 'Start a new case'}</button>
+            </div>
           )}
 
           {w.address && phase === 'ready' && (
@@ -210,7 +288,7 @@ export function TryPage() {
               </div>
               {noDeal && <p className="note warn">{t('try.noDeal')}</p>}
               <div className="row">
-                <button className="btn" onClick={offer} disabled={!!busy}>{busy === 'offer' && <span className="spin" />} {t('try.seal')}</button>
+                <button className="btn" onClick={offer} disabled={!!busy || !w.address || otherWallet}>{busy === 'offer' && <span className="spin" />} {t('try.seal')}</button>
                 {noDeal && <button className="btn ghost" onClick={toPanel} disabled={!!busy}>{t('try.panel.h')}</button>}
               </div>
             </div>
@@ -229,7 +307,7 @@ export function TryPage() {
                     <input value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="https://github.com/you/homepage/pull/12" maxLength={200} />
                   </label>
                   <div className="row">
-                    <button className="btn quiet" onClick={fileMine} disabled={!!busy || !evidence.trim()}>{busy === 'file' && <span className="spin" />} {t('try.file')}</button>
+                    <button className="btn quiet" onClick={fileMine} disabled={!!busy || !evidence.trim() || !w.address || otherWallet}>{busy === 'file' && <span className="spin" />} {t('try.file')}</button>
                     <button className="btn" onClick={panelDecides} disabled={!!busy}>{t('try.votes')}</button>
                   </div>
                 </div>

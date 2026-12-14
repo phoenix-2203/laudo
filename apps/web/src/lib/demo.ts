@@ -4,7 +4,7 @@ import {
   Address, Asset, Keypair, Operation, TransactionBuilder, contract, nativeToScVal, rpc, scValToNative,
 } from '@stellar/stellar-sdk'
 import { TW_API_TESTNET_WASM, config } from '../config'
-import { offerSeal, server, specClient } from './chain'
+import { getLaudoState, offerSeal, server, specClient } from './chain'
 import { sortedByAddress } from './maps'
 import { fundedKeypair, sendAndWait, signAsKeypair, submitCall } from './submit'
 import { laudoClient } from './useWallet'
@@ -217,7 +217,10 @@ export async function clientEvidence(d: Demo) {
 export async function panelVotes(d: Demo, providerBps = 7000) {
   const L = laudoClient(d.runner.publicKey())
   const split = sortedByAddress(new Map([[d.judge, providerBps], [d.client.publicKey(), 10_000 - providerBps]]))
+  // Safe to call again after a reload: members who already voted are skipped.
+  const voted = new Set((await getLaudoState('testnet', d.escrow)).votes.map((v) => v.member))
   for (const i of [0, 2]) {
+    if (voted.has(d.panel[i].publicKey())) continue
     d.txs[`vote${i + 1}`] = await submit(
       (await L.vote({ escrow: d.escrow, milestone: 0, member: d.panel[i].publicKey(), split, reason_uri: `ipfs://laudo-demo/reason-${i + 1}` })) as Tx,
       d,
@@ -228,5 +231,8 @@ export async function panelVotes(d: Demo, providerBps = 7000) {
 
 /** Anyone settles: the runner pays the fee, nobody's key decides. */
 export async function execute(d: Demo) {
+  // Someone may have closed it already (the keeper, or this page before a reload).
+  const s = await getLaudoState('testnet', d.escrow)
+  if (s.case && s.case.outcome !== 'Open') return
   d.txs.execute = await submit((await laudoClient(d.runner.publicKey()).execute({ escrow: d.escrow, milestone: 0 })) as Tx, d)
 }
