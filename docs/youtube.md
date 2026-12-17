@@ -2,7 +2,7 @@
 
 **Title**
 
-Laudo: settle Trustless Work escrow disputes on Stellar, or let a panel decide | Build Your Bridge 2026
+Laudo: settle Trustless Work escrow disputes on Stellar | Build Your Bridge 2026
 
 **Visibility:** Unlisted (or Public). **Thumbnail:** [`docs/brand/youtube-thumbnail-1280x720.jpg`](brand/youtube-thumbnail-1280x720.jpg)
 
