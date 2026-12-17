@@ -21,7 +21,7 @@ llave puede mover el dinero sola, el escrow nunca queda congelado y el código d
 - **Pruébalo en vivo, unos 3 minutos, sin billetera:** https://uselaudo.vercel.app/#/try (también en
   https://phoenix-2203.github.io/laudo/#/try). Entra con una passkey y corre un caso real en Stellar testnet, con
   cualquiera de los tres finales; el relayer de Laudo paga las comisiones.
-- **Video demo (2:30):** el enlace se agrega al subirlo.
+- **Video demo (2:30):** [ver en YouTube](https://youtu.be/_6NQEiSZH4E)
 - **Verifica cada afirmación con un comando** (solo lectura, sin billetera, unos 20 segundos):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
 - **Todos los casos hasta ahora:** el [Historial](https://uselaudo.vercel.app/#/history) lista cada caso de Laudo en
