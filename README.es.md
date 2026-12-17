@@ -79,6 +79,19 @@ Eso deja tres formas en que una disputa sale mal:
 - **Nadie actúa, nada se mueve.** El escrow no tiene plazo para su resolvedor, así que uno que nunca aparece deja los
   fondos bloqueados.
 
+### Lo que piden los builders
+
+Equipos que construyen sobre Trustless Work han señalado el mismo vacío en issues públicos de GitHub:
+
+| Issue | Qué dice | Estado |
+|---|---|---|
+| [Thalos-Infrastructure/ThalosFrontend#214](https://github.com/Thalos-Infrastructure/ThalosFrontend/issues/214) | Thalos, una plataforma sobre Trustless Work, señala que Trustless Work solo ejecuta lo que firma el resolvedor. Planea una ventana de 24 a 48 horas en la que ambas partes proponen un reparto, luego un panel de 3 revisores externos con quórum y plazo, luego una salida por escrito, y un resolvedor que solo ejecuta el resultado. | Abierto, desde el 19 oct 2026 |
+| [trustlesswork-smart-contract-stellar#132](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/132) | Una app de intercambio entre dos personas dejó Trustless Work para más adelante: un escrow que nunca se libera solo puede reembolsarse a través del resolvedor. Pide un plazo on-chain. | Abierto, desde el 17 oct 2026 |
+| [trustlesswork-smart-contract-stellar#109](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/109) y [#119](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/119) | El contrato v2 de Trustless Work ya impide que el resolvedor sea también la plataforma o quien cobra, y llama a esa superposición un conflicto de interés. Los 110 escrows de mainnet de arriba son anteriores a esta regla. | Cerrados (corregido en v2) |
+
+Laudo es ese flujo como contrato: primero ofertas selladas, luego un panel que ambas partes aceptaron, y luego un
+reparto por defecto que cualquiera puede ejecutar cuando vence el plazo.
+
 ## Cómo funciona
 
 ```

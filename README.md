@@ -76,6 +76,19 @@ That leaves three ways for a dispute to go wrong:
 - **Nobody acts, nothing moves.** The escrow has no deadline for its resolver, so a resolver who never shows up leaves
   the funds locked.
 
+### What builders are asking for
+
+Teams building on Trustless Work have raised the same gap in public GitHub issues:
+
+| Issue | What it says | Status |
+|---|---|---|
+| [Thalos-Infrastructure/ThalosFrontend#214](https://github.com/Thalos-Infrastructure/ThalosFrontend/issues/214) | Thalos, a platform built on Trustless Work, notes that Trustless Work only executes what the resolver signs. It plans a 24–48 hour window where both sides propose a split, then a panel of 3 outside reviewers with quorum and a time limit, then a written fallback, with the resolver only carrying out the result. | Open, since 19 Oct 2026 |
+| [trustlesswork-smart-contract-stellar#132](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/132) | A two-party trading app held off on Trustless Work: an escrow that is never released can only be refunded through the dispute resolver. It asks for an on-chain deadline. | Open, since 17 Oct 2026 |
+| [trustlesswork-smart-contract-stellar#109](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/109) and [#119](https://github.com/Trustless-Work/trustlesswork-smart-contract-stellar/issues/119) | Trustless Work's v2 contract now stops the resolver from also being the platform or a payee, calling that overlap a conflict of interest. The 110 mainnet escrows above predate this rule. | Closed (fixed in v2) |
+
+Laudo is that flow as a contract: sealed offers first, then a panel both sides agreed to, then a default split that
+anyone can trigger once the deadline passes.
+
 ## How it works
 
 ```
