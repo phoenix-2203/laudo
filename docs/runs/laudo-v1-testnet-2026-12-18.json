@@ -1,0 +1,53 @@
+{
+  "network": "testnet",
+  "laudo": "CDKT5CMTMHFGSU6XL7C3XFGVBE4BI3ZFARZ6NBH2WR62NEFRQBZWFB64",
+  "escrowBuild": "Trustless Work single-release v1 (wasm 7c3f7b2af92ad86092708b23babf80f9e1308d7f3ce18b703b9499192ecc934b)",
+  "startedAt": "2026-12-18T10:21:11.465Z",
+  "runs": {
+    "offers": {
+      "escrow": "CCIN7BPJZR7PJBQWPV5EV5GBUR2B47IDHW3WEYXH54PACNWKYBVUS3BM",
+      "txs": {
+        "init": "68bee0b5d14fd847c414e7b1bcdf8cde5a8b5eb868afd7f37b304be0d70f5eaf",
+        "register": "0df0794f7cf344778721e484e1f66b95669b0dd9a9350796f5b9bb414743a7fe",
+        "fund": "8bc90b91025ddb3a1117a4acd1d574c7c254954b1f2f908e120ed226a799c1d2",
+        "dispute": "d93b95a81964675c68bfdd508eff354665067b0f791a1d646e65f5e9512deccf",
+        "open": "4e15cb06967ad528b0f6c6fc1442275442c663f9415f7fee2911a6beb8c92930",
+        "sealClient": "6af3d3e7954db403666e3c4d1e613bc2ed195c7325fbe7770e151d5ebd3a8f58",
+        "sealProvider": "4d3c52772c798352deadd0acbf2c6be222fb6f83fa194a66f275ef8118257319",
+        "revealClient": "f9aefb6a0deb288b2eaafd95f5d7e277a98a4acae4e93fd9adce476fcb496582",
+        "revealProvider": "4525a48efdb32acbd0ab8557594234ee5f240a4e80d9a5eea7bb91bd7fd4a6ba"
+      },
+      "openedAt": 1797589302248,
+      "windows": {
+        "evidence": 60,
+        "voting": 60
+      },
+      "outcome": "Settled",
+      "researcherGot": "6.2689"
+    },
+    "panel": {
+      "escrow": "CDDJPIRRIL5RHWJ6QWMVVKRVEIPXIV4VIHV6C5DPMVFV7L4MCULXKTJT",
+      "txs": {
+        "init": "c5683e7a2764aae56e61bf6e67e397cfc1bde5b4c54f6a5895c81f0b9509580c",
+        "register": "e06e502360e5f795a13b3d72a7b065079f669ac171507ae9b43683a03e7f4cc9",
+        "fund": "0e7879bb37b08c8668593af030cdabbf181b863b36498be2e2a61b49b82d7dfd",
+        "dispute": "e0c1d7cc88546714d64d1a47d910a98d2305c861f64671e06482b0c1fcdf246e",
+        "open": "01e0e09ba8fa7a1759bc09edfc9bbb275a8567ea2edd9a26104b83d5fb2a118a",
+        "evidenceClient": "fd52b2225c8332d17d0aaa8e7e3b214eabb8d40cf447fd9b294e077441bce8c0",
+        "evidenceProvider": "42d09f7d22d19b324a34690b851dea312ea0eff37902669087807982782498b9",
+        "vote_panel1": "aa6778d6ee4677fcd883ee3f64dbd408f11548f3f7a6224f09e3bed2f1653b8f",
+        "vote_panel3": "5c6ddfbbe6e9fd5ba76f557fe0b6d451f93fc68e06a57ff36dd5169fb04ffca2",
+        "execute": "4e6de1e3dc2da34c7f356950a06c0cdb4719dd236eb84b65740a576524b1b56e"
+      },
+      "openedAt": 1797589351554,
+      "windows": {
+        "evidence": 90,
+        "voting": 900
+      },
+      "outcome": "PanelDecision",
+      "researcherGot": "7.9760",
+      "clientGot": "1.9940"
+    }
+  },
+  "finishedAt": "2026-12-18T10:24:27.314Z"
+}
