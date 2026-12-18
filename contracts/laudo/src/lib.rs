@@ -38,6 +38,12 @@ mod escrow {
     );
 }
 
+mod escrow_v1 {
+    soroban_sdk::contractimport!(
+        file = "../../vendor/trustless-work/escrow_single_release_v1.wasm"
+    );
+}
+
 mod escrow_multi {
     soroban_sdk::contractimport!(
         file = "../../vendor/trustless-work/escrow_multi_release_v2.wasm"
@@ -106,6 +112,9 @@ pub enum EscrowKind {
     MultiMain,
     /// multi-release-develop-v2 (TW API on testnet): `resolve_dispute(resolver, tw_fee, milestones, payouts)`
     MultiDevelop,
+    /// single-release v1 (one dispute resolver, no admin role; the platform
+    /// stands in for it): `resolve_dispute(resolver, tw_fee, payouts)`
+    SingleV1,
 }
 
 impl EscrowKind {
@@ -302,6 +311,21 @@ fn push_unique(v: &mut Vec<Address>, a: Address) {
 
 fn view_escrow(e: &Env, escrow: &Address, kind: EscrowKind) -> EscrowView {
     let mut parties: Vec<Address> = Vec::new(e);
+    if kind == EscrowKind::SingleV1 {
+        let esc = escrow_v1::Client::new(e, escrow).get_escrow();
+        push_unique(&mut parties, esc.roles.approver.clone());
+        push_unique(&mut parties, esc.roles.service_provider.clone());
+        push_unique(&mut parties, esc.roles.receiver.clone());
+        return EscrowView {
+            client: esc.roles.approver,
+            resolvers: vec![e, esc.roles.dispute_resolver],
+            // v1 has no admin role: the platform deploys and manages the escrow.
+            admin: esc.roles.platform.clone(),
+            platform: esc.roles.platform,
+            parties,
+            token: esc.trustline.address,
+        };
+    }
     if kind.is_multi() {
         let esc = escrow_multi::Client::new(e, escrow).get_escrow();
         for a in esc.roles.approvers.iter() {
@@ -349,6 +373,18 @@ struct Disputed {
 }
 
 fn disputed(e: &Env, escrow: &Address, kind: EscrowKind, milestone: u32, token: &Address) -> Result<Disputed, Error> {
+    if kind == EscrowKind::SingleV1 {
+        if milestone != 0 {
+            return Err(Error::InvalidMilestone);
+        }
+        let esc = escrow_v1::Client::new(e, escrow).get_escrow();
+        return Ok(Disputed {
+            provider: esc.roles.receiver,
+            // Like v2, a v1 award must equal the escrow's balance.
+            amount: token::Client::new(e, token).balance(escrow),
+            open: esc.flags.disputed && !esc.flags.resolved && !esc.flags.released,
+        });
+    }
     if kind.is_multi() {
         let esc = escrow_multi::Client::new(e, escrow).get_escrow();
         let m = esc.milestones.get(milestone).ok_or(Error::InvalidMilestone)?;
@@ -381,7 +417,7 @@ fn resolve(e: &Env, escrow: &Address, kind: EscrowKind, milestone: u32, payouts:
     let dists: Val = payouts.into_val(e);
     let args: Vec<Val> = match kind {
         EscrowKind::SingleMain => vec![e, me, dists],
-        EscrowKind::SingleDevelop => vec![e, me, tw_fee(e).into_val(e), dists],
+        EscrowKind::SingleDevelop | EscrowKind::SingleV1 => vec![e, me, tw_fee(e).into_val(e), dists],
         EscrowKind::MultiMain => vec![e, me, vec![e, milestone].into_val(e), dists],
         EscrowKind::MultiDevelop => vec![e, me, tw_fee(e).into_val(e), vec![e, milestone].into_val(e), dists],
     };

@@ -1,11 +1,11 @@
-//! Laudo runs here against Trustless Work's real escrow wasm, all four builds
-//! (vendor/trustless-work): single-release and multi-release, main and develop.
+//! Laudo runs here against Trustless Work's real escrow wasm, all five builds
+//! (vendor/trustless-work): v1 single-release, and v2 single- and multi-release, main and develop.
 //! Nothing is mocked except signatures, which tests mock or withhold on purpose.
 extern crate std;
 use std::println;
 use std::rc::Rc;
 
-use crate::{escrow, escrow_multi, EscrowKind, Error, Laudo, LaudoClient, Outcome, Terms};
+use crate::{escrow, escrow_multi, escrow_v1, EscrowKind, Error, Laudo, LaudoClient, Outcome, Terms};
 use soroban_sdk::{
     testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke},
     token, vec, xdr, Address, BytesN, Env, IntoVal, Map, String, Vec,
@@ -101,7 +101,10 @@ fn world<'a>(kind: EscrowKind) -> W<'a> {
         EscrowKind::SingleDevelop => env.register(escrow_dev::WASM, (&admin, &zero)),
         EscrowKind::MultiMain => env.register(escrow_multi::WASM, (&admin, &zero)),
         EscrowKind::MultiDevelop => env.register(escrow_multi_dev::WASM, (&admin, &zero)),
+        EscrowKind::SingleV1 => env.register(escrow_v1::WASM, ()),
     };
+    // v1 has no admin role: the platform deploys and manages the escrow.
+    let platform = if kind == EscrowKind::SingleV1 { admin.clone() } else { Address::generate(&env) };
     W {
         usdc,
         usdc_admin,
@@ -109,7 +112,7 @@ fn world<'a>(kind: EscrowKind) -> W<'a> {
         tw_dev_fee,
         esc,
         kind,
-        platform: Address::generate(&env),
+        platform,
         client: Address::generate(&env),
         freelancer: Address::generate(&env),
         panel: [Address::generate(&env), Address::generate(&env), Address::generate(&env)],
@@ -206,6 +209,33 @@ fn init_with(w: &W, resolvers: Vec<Address>, receiver: Address) {
         EscrowKind::MultiDevelop => {
             multi!(escrow_multi_dev);
         }
+        EscrowKind::SingleV1 => {
+            // v1 holds exactly one resolver.
+            escrow_v1::Client::new(e, &w.esc).initialize_escrow(&escrow_v1::Escrow {
+                engagement_id: s(e, "bounty-4"),
+                title: s(e, "Bug bounty"),
+                description: s(e, "Checkout API"),
+                roles: escrow_v1::Roles {
+                    approver: w.client.clone(),
+                    service_provider: w.freelancer.clone(),
+                    platform: w.platform.clone(),
+                    release_signer: w.client.clone(),
+                    dispute_resolver: resolvers.get(0).unwrap(),
+                    receiver: receiver.clone(),
+                },
+                amount: AMOUNT,
+                platform_fee: 0,
+                milestones: vec![e, escrow_v1::Milestone {
+                    description: s(e, "Report the bug"),
+                    status: s(e, "Pending"),
+                    evidence: s(e, ""),
+                    approved: false,
+                }],
+                flags: escrow_v1::Flags { disputed: false, released: false, resolved: false },
+                trustline: escrow_v1::Trustline { address: w.usdc.address.clone() },
+                receiver_memo: 0,
+            });
+        }
     }
 }
 
@@ -234,6 +264,11 @@ fn fund_and_dispute(w: &W) {
             let c = escrow_multi_dev::Client::new(e, &w.esc);
             c.fund_escrow(&w.client, &c.get_escrow(), &AMOUNT);
             c.dispute_milestones(&w.client, &vec![e, 0u32], &why);
+        }
+        EscrowKind::SingleV1 => {
+            let c = escrow_v1::Client::new(e, &w.esc);
+            c.fund_escrow(&w.client, &c.get_escrow(), &AMOUNT);
+            c.dispute_escrow(&w.client);
         }
     }
 }
@@ -283,7 +318,7 @@ fn disputed_amount(kind: EscrowKind) -> i128 {
     }
 }
 
-const ALL: [EscrowKind; 4] = [EscrowKind::SingleMain, EscrowKind::SingleDevelop, EscrowKind::MultiMain, EscrowKind::MultiDevelop];
+const ALL: [EscrowKind; 5] = [EscrowKind::SingleMain, EscrowKind::SingleDevelop, EscrowKind::MultiMain, EscrowKind::MultiDevelop, EscrowKind::SingleV1];
 
 // ================= A. the problem today =================
 
@@ -312,9 +347,15 @@ fn a01_today_one_of_three_resolvers_takes_everything_alone() {
 fn b01_register_requires_laudo_as_sole_resolver() {
     for kind in ALL {
         let w = world(kind);
-        init(&w, vec![&w.env, w.laudo.address.clone(), Address::generate(&w.env)]);
+        // v1 holds one resolver, so there the test names someone other than Laudo.
+        let resolvers = if kind == EscrowKind::SingleV1 {
+            vec![&w.env, Address::generate(&w.env)]
+        } else {
+            vec![&w.env, w.laudo.address.clone(), Address::generate(&w.env)]
+        };
+        init(&w, resolvers);
         let r = w.laudo.try_register(&w.esc, &terms(&w));
-        println!("B01 {:?}: Laudo plus another resolver -> {:?}", kind, r.as_ref().err());
+        println!("B01 {:?}: Laudo plus another resolver (v1: another resolver) -> {:?}", kind, r.as_ref().err());
         assert_eq!(r, Err(Ok(Error::NotSoleResolver)));
     }
 }
@@ -455,6 +496,23 @@ fn b06_a_resolver_added_after_registration_blocks_the_case() {
     assert_eq!(r, Err(Ok(Error::NotSoleResolver)));
 }
 
+#[test]
+fn b07_v1_platform_swapping_the_resolver_blocks_the_case() {
+    let w = world(EscrowKind::SingleV1);
+    let env = &w.env;
+    init(&w, vec![env, w.laudo.address.clone()]);
+    w.laudo.register(&w.esc, &terms(&w));
+    // On v1 the platform can update the escrow before it is funded.
+    let c = escrow_v1::Client::new(env, &w.esc);
+    let mut props = c.get_escrow();
+    props.roles.dispute_resolver = Address::generate(env);
+    c.update_escrow(&w.platform, &props);
+    fund_and_dispute(&w);
+    let r = w.laudo.try_open_case(&w.esc, &0);
+    println!("B07 v1 platform replaced Laudo as resolver after terms -> open case {:?}", r.as_ref().err());
+    assert_eq!(r, Err(Ok(Error::NotSoleResolver)));
+}
+
 // ================= C. panel decisions on every escrow build =================
 
 #[test]
@@ -473,7 +531,7 @@ fn c01_panel_decision_pays_with_no_signatures_on_every_build() {
         let c = w.laudo.get_case(&w.esc, &0);
         let total: i128 = paid.values().iter().sum();
         let (f, cl) = (w.usdc.balance(&w.freelancer), w.usdc.balance(&w.client));
-        let fee_to = if matches!(kind, EscrowKind::SingleDevelop | EscrowKind::MultiDevelop) {
+        let fee_to = if matches!(kind, EscrowKind::SingleDevelop | EscrowKind::MultiDevelop | EscrowKind::SingleV1) {
             w.usdc.balance(&w.tw_dev_fee)
         } else {
             w.usdc.balance(&Address::from_str(env, TW_MAIN_FEE))
