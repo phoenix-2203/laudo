@@ -168,6 +168,10 @@ ejecución [`fec0a7c1…`](https://stellar.expert/explorer/testnet/tx/fec0a7c1a7
   `execute`, y un keeper lo hace cada 10 minutos, así que los fondos nunca quedan congelados esperando a alguien.
 - **Se conecta a Trustless Work tal como es.** Maneja las cuatro versiones de escrow v2 (single y multi-release, de
   mainnet y la de desarrollo de la API de Trustless Work) y está probado contra su código real. Las plataformas cambian un campo.
+  El soporte para **v1**, la versión que la API de Trustless Work y Escrow Blocks despliegan hoy, está en la
+  [rama `laudo-v1`](https://github.com/phoenix-2203/laudo/tree/laudo-v1) y en vivo como un [despliegue aparte](https://stellar.expert/explorer/testnet/contract/CDKT5CMTMHFGSU6XL7C3XFGVBE4BI3ZFARZ6NBH2WR62NEFRQBZWFB64), con casos de ofertas y de panel
+  [ejecutados sobre escrows v1 reales](https://github.com/phoenix-2203/laudo/blob/laudo-v1/docs/runs/laudo-v1-testnet-2026-12-18.json). Las nuevas versiones de Trustless Work se agregan igual, como despliegues
+  nuevos, así que los casos en curso nunca cambian.
 - **Sin frase de recuperación.** Las partes y el panel pueden firmar con una passkey, mediante una billetera
   inteligente de Passkey Kit.
 

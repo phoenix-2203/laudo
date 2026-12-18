@@ -165,6 +165,10 @@ and **the default split paid when nobody acted** ([record](docs/runs/try-live-si
   a keeper does it every 10 minutes, so funds never sit frozen waiting for someone.
 - **It plugs into Trustless Work as it is.** All four v2 escrow builds (single- and multi-release, mainnet and the
   Trustless Work API's develop build) are handled, and tested against their real code. Platforms change one field.
+  Support for **v1**, the build the Trustless Work API and Escrow Blocks deploy today, is on the
+  [`laudo-v1` branch](https://github.com/phoenix-2203/laudo/tree/laudo-v1) and live as a [separate deployment](https://stellar.expert/explorer/testnet/contract/CDKT5CMTMHFGSU6XL7C3XFGVBE4BI3ZFARZ6NBH2WR62NEFRQBZWFB64), with offers and panel cases
+  [run on real v1 escrows](https://github.com/phoenix-2203/laudo/blob/laudo-v1/docs/runs/laudo-v1-testnet-2026-12-18.json). New Trustless Work versions are added the same way, as new deployments, so running
+  cases never change.
 - **No seed phrase needed.** Parties and panel members can sign with a passkey, through a Passkey Kit smart wallet.
 
 ## How it compares
