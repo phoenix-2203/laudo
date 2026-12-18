@@ -224,7 +224,8 @@ fn init_with(w: &W, resolvers: Vec<Address>, receiver: Address) {
                     receiver: receiver.clone(),
                 },
                 amount: AMOUNT,
-                platform_fee: 0,
+                // 1%, as BountyBox's BB-004 sets it.
+                platform_fee: 100,
                 milestones: vec![e, escrow_v1::Milestone {
                     description: s(e, "Report the bug"),
                     status: s(e, "Pending"),
@@ -547,7 +548,9 @@ fn c01_panel_decision_pays_with_no_signatures_on_every_build() {
         assert_eq!(c.outcome, Outcome::PanelDecision);
         assert_eq!(total, disputed_amount(kind));
         assert!(f > cl && cl > 0 && fee_to > 0);
-        assert_eq!(f + cl + fee_to, disputed_amount(kind));
+        // The v1 world also charges a 1% platform fee, as BountyBox does.
+        let platform_fee = if kind == EscrowKind::SingleV1 { w.usdc.balance(&w.platform) } else { 0 };
+        assert_eq!(f + cl + fee_to + platform_fee, disputed_amount(kind));
         assert_eq!(w.laudo.get_evidence(&w.esc, &0).len(), 2);
     }
 }
@@ -608,7 +611,8 @@ fn c05_silent_panel_default_unlocks_funds() {
         let c = w.laudo.get_case(&w.esc, &0);
         println!("C05 {:?}: nobody voted for 7 days -> {:?}, client refunded {} USDC", kind, c.outcome, usd(w.usdc.balance(&w.client)));
         assert_eq!(c.outcome, Outcome::DefaultApplied);
-        assert!(w.usdc.balance(&w.client) >= disputed_amount(kind) * 99 / 100);
+        // 0.3% Trustless Work fee, plus the 1% platform fee in the v1 world.
+        assert!(w.usdc.balance(&w.client) >= disputed_amount(kind) * 98 / 100);
     }
 }
 
