@@ -8,7 +8,7 @@
 ![Judge check: 40/40](https://img.shields.io/badge/judge%20check-40%2F40-success)
 [![License: MIT](https://img.shields.io/badge/License-MIT-B9A6F2.svg)](LICENSE)
 
-**A dispute layer for any Trustless Work escrow: settle it between you, or let a panel decide.**
+**For platforms on Trustless Work: let the two sides settle an escrow dispute, or let a panel decide. No single key decides.**
 
 Today every dispute on a Trustless Work escrow is decided by one address, the dispute resolver, alone. Laudo is a
 Soroban contract you name as that resolver instead. When a client and a freelancer disagree, each first seals an offer;
@@ -88,6 +88,17 @@ Teams building on Trustless Work have raised the same gap in public GitHub issue
 
 Laudo is that flow as a contract: sealed offers first, then a panel both sides agreed to, then a default split that
 anyone can trigger once the deadline passes.
+
+**First integration by another team.** BountyBox, a bug-bounty escrow also built for Build Your Bridge, tested Laudo on
+one bounty, separate from its main flow. It runs on Trustless Work **v1**, so it used the
+[v1-ready Laudo](https://github.com/phoenix-2203/laudo/tree/laudo-v1/integrations/trustless-work-v1) (see
+[Trust model and limits](#trust-model-and-limits)). Trustless Work's API accepted Laudo as the resolver of test bounty
+[BB-004](https://stellar.expert/explorer/testnet/contract/CAX56GF3QQZCBEKUC5BB3Q54DDIMXZSBIHQRBR2CGP77IUYMZGOTN2UC). BountyBox's wallets
+[signed the terms](https://stellar.expert/explorer/testnet/tx/693335a9960892b3ffff7f11f0de414e603c8c2e5a14f65d5d08e9b0af4d9f09) before funding and
+[opened the case](https://stellar.expert/explorer/testnet/tx/dbee1fa0b5b5bee0e5076769ed06485dc44f704c69f9a96fb91fc0ac07fa5806). Offers of 60% and 40%
+overlapped, and the [last reveal paid 50/50](https://stellar.expert/explorer/testnet/tx/ca261ea82c32314e34e264461bb5989123d431915a38cd2e1dfecd7afa68a36b):
+4.935 USDC to each side after BountyBox's 1% and Trustless Work's 0.3%, with no resolver key, about six minutes after
+the case opened.
 
 ## How it works
 

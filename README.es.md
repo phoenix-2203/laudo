@@ -8,7 +8,7 @@
 ![Verificación: 40/40](https://img.shields.io/badge/verificaci%C3%B3n-40%2F40-success)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-B9A6F2.svg)](LICENSE)
 
-**Una capa de disputas para cualquier escrow de Trustless Work: arréglenlo entre ustedes, o que decida un panel.**
+**Para plataformas sobre Trustless Work: que las partes resuelvan una disputa de escrow, o que decida un panel. Ninguna llave decide sola.**
 
 Hoy, cada disputa en un escrow de Trustless Work la decide una sola dirección, el resolvedor de disputas. Laudo es un
 contrato de Soroban que se nombra como ese resolvedor. Cuando un cliente y un freelancer no están de acuerdo, primero
@@ -91,6 +91,17 @@ Equipos que construyen sobre Trustless Work han señalado el mismo vacío en iss
 
 Laudo es ese flujo como contrato: primero ofertas selladas, luego un panel que ambas partes aceptaron, y luego un
 reparto por defecto que cualquiera puede ejecutar cuando vence el plazo.
+
+**Primera integración de otro equipo.** BountyBox, un escrow de bug bounties también creado para Build Your Bridge,
+probó Laudo en un bounty, aparte de su flujo principal. Usa Trustless Work **v1**, así que usó el
+[Laudo compatible con v1](https://github.com/phoenix-2203/laudo/tree/laudo-v1/integrations/trustless-work-v1). La API de
+Trustless Work aceptó a Laudo como resolvedor del bounty de prueba
+[BB-004](https://stellar.expert/explorer/testnet/contract/CAX56GF3QQZCBEKUC5BB3Q54DDIMXZSBIHQRBR2CGP77IUYMZGOTN2UC). Las wallets de BountyBox
+[firmaron los términos](https://stellar.expert/explorer/testnet/tx/693335a9960892b3ffff7f11f0de414e603c8c2e5a14f65d5d08e9b0af4d9f09) antes de fondear y
+[abrieron el caso](https://stellar.expert/explorer/testnet/tx/dbee1fa0b5b5bee0e5076769ed06485dc44f704c69f9a96fb91fc0ac07fa5806). Las ofertas de 60% y 40%
+se cruzaron y la [última revelación pagó 50/50](https://stellar.expert/explorer/testnet/tx/ca261ea82c32314e34e264461bb5989123d431915a38cd2e1dfecd7afa68a36b):
+4,935 USDC a cada parte después del 1% de BountyBox y el 0,3% de Trustless Work, sin llave de resolvedor, unos seis
+minutos después de abrir el caso.
 
 ## Cómo funciona
 
