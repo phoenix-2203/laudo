@@ -24,16 +24,17 @@ llave puede mover el dinero sola, el escrow nunca queda congelado y el código d
 - **Video demo (2:30):** [ver en YouTube](https://youtu.be/CCyoaDT4xp0)
 - **Pitch deck (8 láminas, PDF, en inglés):** [docs/Laudo-pitch-deck.pdf](docs/Laudo-pitch-deck.pdf)
 - **Verifica cada afirmación con un comando** (solo lectura, sin billetera, unos 20 segundos):
-  `cd scripts/testnet && npm ci && node judge-check.mjs`
+  `cd scripts/testnet && npm ci && node judge-check.mjs` pasa 39 de 39. Si antes corres `stellar contract build`,
+  también comprueba que tu propia compilación coincide byte a byte con el contrato desplegado: 40 de 40.
 - **Todos los casos hasta ahora:** el [Historial](https://uselaudo.vercel.app/#/history) lista cada caso de Laudo en
   testnet, leído de la cadena, con su resultado, su reparto y un filtro por billetera. El keeper guarda un índice de cada
   caso en la rama [`data`](https://github.com/phoenix-2203/laudo/blob/data/cases.json), así que ninguno desaparece tras la semana de eventos de testnet.
 - **Un caso real, cada transacción enlazada:** [el caso de una billetera con passkey, decidido por el panel](#un-caso-real-paso-a-paso)
 - **Registros de ejecución:** [`docs/runs/`](docs/runs/): los tres finales desde el sitio en vivo, y las cuatro versiones de escrow de Trustless Work.
-- **Para desarrolladores:** [Agrega Laudo a tus escrows](https://uselaudo.vercel.app/#/builders), un cambio de una línea,
-  con paneles que puedes guardar y compartir.
-- **El keeper:** una tarea programada que cierra cada caso listo en testnet cada 10 minutos
-  ([ejecuciones](https://github.com/phoenix-2203/laudo/actions/workflows/keeper.yml)).
+- **Para desarrolladores:** [Agrega Laudo a tus escrows](https://uselaudo.vercel.app/#/builders), un campo del escrow más
+  términos que ambas partes firman una vez, con paneles que puedes guardar y compartir.
+- **El keeper:** cierra cada caso listo en testnet cada minuto desde el servidor de Laudo, con una tarea de GitHub como
+  respaldo ([ejecuciones](https://github.com/phoenix-2203/laudo/actions/workflows/keeper.yml)).
 
 Hecho para **Build Your Bridge** (Stellar Chile, Stellar Türkiye y Rise In), track **Open / Builder Tools**.
 Herramientas del ecosistema: **Trustless Work**, **Passkey Kit / Smart Wallets** y **Reflector**.
@@ -74,8 +75,8 @@ Eso deja tres formas en que una disputa sale mal:
 - **Una llave decide.** Si se pierde, el dinero queda atrapado; si se filtra, el dinero desaparece. Las llaves privadas
   comprometidas en servicios centralizados fueron el 88% de las criptomonedas robadas en el primer trimestre de 2025
   ([Chainalysis, vía The Block](https://www.theblock.co/amp/post/382477/crypto-hack-2025-chainalysis)).
-- **Ser escuchado cuesta más que el trabajo.** En una gran plataforma de freelancers, el arbitraje cuesta
-  [291 dólares](https://community.upwork.com/t5/Freelancers/Deleted/m-p/756288) a cada parte. El freelancer promedio
+- **Ser escuchado no es gratis.** En una gran plataforma de freelancers, el arbitraje lo hace una empresa externa y
+  las dos partes reparten su tarifa ([ayuda de Upwork](https://support.upwork.com/hc/en-us/articles/14044146250259)). El freelancer promedio
   impago pierde unos [6.000 dólares al año](https://blog.freelancersunion.org/2015/12/10/costs-nonpayment/), el 13% de sus ingresos.
 - **Nadie actúa, nada se mueve.** El escrow no tiene plazo para su resolvedor, así que uno que nunca aparece deja los
   fondos bloqueados.
@@ -177,9 +178,10 @@ ejecución [`fec0a7c1…`](https://stellar.expert/explorer/testnet/tx/fec0a7c1a7
 - **Ninguna llave puede mover el dinero.** Laudo es un contrato sin admin y sin función de actualización. Una decisión
   necesita el quórum de un panel que todas las partes firmaron, y el pago pasa por el propio código del escrow.
 - **Todo caso termina.** Acuerdo, decisión o reparto por defecto: tras el plazo de votación, cualquiera puede llamar a
-  `execute`, y un keeper lo hace cada 10 minutos, así que los fondos nunca quedan congelados esperando a alguien.
+  `execute`, y un keeper lo hace cada minuto, así que los fondos nunca quedan congelados esperando a alguien.
 - **Se conecta a Trustless Work tal como es.** Maneja las cuatro versiones de escrow v2 (single y multi-release, de
-  mainnet y la de desarrollo de la API de Trustless Work) y está probado contra su código real. Las plataformas cambian un campo.
+  mainnet y la de desarrollo de la API de Trustless Work) y está probado contra su código real. Las plataformas cambian un
+  campo del escrow, y ambas partes firman los términos una vez, antes de fondear.
   El soporte para **v1**, la versión que la API de Trustless Work y Escrow Blocks despliegan hoy, está en la
   [rama `laudo-v1`](https://github.com/phoenix-2203/laudo/tree/laudo-v1) y en vivo como un [despliegue aparte](https://stellar.expert/explorer/testnet/contract/CDKT5CMTMHFGSU6XL7C3XFGVBE4BI3ZFARZ6NBH2WR62NEFRQBZWFB64), con casos de ofertas y de panel
   [ejecutados sobre escrows v1 reales](https://github.com/phoenix-2203/laudo/blob/laudo-v1/docs/runs/laudo-v1-testnet-2026-12-18.json). Las nuevas versiones de Trustless Work se agregan igual, como despliegues
@@ -192,7 +194,7 @@ ejecución [`fec0a7c1…`](https://stellar.expert/explorer/testnet/tx/fec0a7c1a7
 | | Laudo | Una llave resolvedora | Arbitraje de plataforma |
 |---|---|---|---|
 | Quién decide | Las partes, o un panel que ambas firmaron | Quien tenga la llave | Un árbitro externo |
-| Costo para ser escuchado | Comisiones de red, menos de un centavo | Gratis | [291 dólares por parte](https://community.upwork.com/t5/Freelancers/Deleted/m-p/756288) en una gran plataforma de freelancers |
+| Costo para ser escuchado | Comisiones de red: unos 30 centavos de dólar por un caso completo en testnet | Gratis | La tarifa de un árbitro externo, repartida entre las dos partes ([Upwork](https://support.upwork.com/hc/en-us/articles/14044146250259)) |
 | Si nadie actúa | El reparto por defecto al vencer el plazo | Los fondos quedan bloqueados | El escrow vuelve al cliente |
 | Si se filtra una llave | No hay llave: es un contrato | Todo escrow que resuelve está en riesgo | No aplica |
 | Un acuerdo privado primero | Sí, ofertas selladas | No | Mediación, luego arbitraje |
@@ -278,7 +280,7 @@ Las capturas de pantalla están en el [README en inglés](README.md#screens).
 | El relayer paga una billetera con passkey y luego un caso completo en el sitio de Vercel | [registro](docs/runs/try-live-panel-2026-12-14.json), [`rules.test.mjs`](deploy/server/rules.test.mjs) en CI | decidió el panel; llamadas a otros contratos rechazadas |
 | El sitio en vivo con Varial (Freighter), firmado a mano en la extensión | [registro](docs/runs/try-varial-silence-2026-12-14.json) | se pagó el reparto por defecto |
 | Un caso dejado abierto en el sitio en vivo, cerrado por el keeper tras el plazo de votación | [`keeper.mjs`](scripts/testnet/keeper.mjs), [registro](docs/runs/try-live-walk-away-2026-12-14.json) | cerrado, se pagó el reparto por defecto; la primera ejecución cerró además otros 14 casos abandonados |
-| Código desplegado, código fijado, feeds de Reflector, cada caso y transacción registrados | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 40 de 40 pasan |
+| Código desplegado, código fijado, feeds de Reflector, cada caso y transacción registrados | [`scripts/testnet/judge-check.mjs`](scripts/testnet/judge-check.mjs) | 40 de 40 con una compilación local (39 de 39 sin ella) |
 | Pruebas unitarias web (incluidos los paneles guardados), tipos, build | `npm test`, `npm run build` en `apps/web`, CI | 13 pasan |
 
 ## Modelo de confianza y límites
@@ -303,11 +305,21 @@ Límites conocidos, con honestidad:
   contrato, el sitio y el keeper de GitHub siguen funcionando sin él.
 - **Laudo no paga al panel**, y nada lo clasifica ni lo examina.
 - **El índice de casos vive en este repo** (la rama `data`), escrito por el keeper; cada entrada se puede revisar en la cadena.
-- **El keeper corre cada minuto en el VPS,** y cada 10 minutos en GitHub como respaldo. Cualquiera puede llamar a `execute`.
+- **El keeper corre cada minuto en el VPS,** con una tarea de GitHub como respaldo. Se pide cada 10 minutos, pero GitHub
+  suele correr las tareas programadas con horas de separación, así que el VPS hace el trabajo real. Cualquiera puede llamar a `execute`.
 - **Los paneles publicados son una lista simple,** con un límite de 5 por hora por dirección. Aún nada clasifica ni verifica un panel.
 - **El valor de hoy es una guía, no una cotización.** Usa el último precio de Reflector; los feeds de testnet cubren menos monedas que mainnet.
 - **Una corrida de Pruébalo en vivo se guarda en el navegador** donde empezó, entre pestañas y recargas, no en otro dispositivo.
 - Laudo maneja escrows de hasta 8 partes y paneles de hasta 9 miembros.
+- **Si una plataforma cambia el receptor del escrow después de firmar los términos,** el panel y el reparto por defecto
+  siguen pagando solo a quienes firmaron, pero este despliegue deja que el nuevo receptor haga ofertas selladas. La rama
+  `laudo-v1` limita también las ofertas a los firmantes (prueba B08); llega con el próximo despliegue.
+- **Cualquiera puede desplegar un contrato que imite un escrow** y abrir un caso de Laudo con él. Solo puede mover su
+  propio dinero, y la página del caso y el laudo avisan claramente cuando un escrow no ejecuta una versión de Trustless
+  Work que Laudo conozca.
+- **Una ronda de ofertas que no se cruza muestra ambos números.** Cada parte puede ofertar de nuevo en otra ronda.
+- **Los términos y los casos quedan en la cadena 180 días desde su último uso,** y luego pasan al archivo de Stellar.
+  Cualquiera puede restaurarlos por una pequeña comisión; no se pierde nada.
 
 ## Arquitectura
 
