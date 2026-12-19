@@ -770,7 +770,8 @@ fn d03_seals_are_binding_and_only_for_the_two_sides() {
         wrong_salt.as_ref().err(),
         unsigned.is_err()
     );
-    assert_eq!(outsider, Err(Ok(Error::NotClientOrProvider)));
+    // Refused before anything else: an outsider never signed the terms.
+    assert_eq!(outsider, Err(Ok(Error::NotParty)));
     assert_eq!(early, Err(Ok(Error::OffersNotSealed)));
     assert_eq!(reseal, Err(Ok(Error::OfferAlreadySealed)));
     assert_eq!(changed_mind, Err(Ok(Error::OfferDoesNotMatchSeal)));
@@ -932,5 +933,40 @@ fn share<'a>(w: &W<'a>) -> W<'a> {
         client: Address::generate(env),
         freelancer: Address::generate(env),
         panel: w.panel.clone(),
+    }
+}
+
+#[test]
+fn b08_receiver_swapped_after_terms_gets_nothing_and_cannot_offer() {
+    for kind in [EscrowKind::SingleMain, EscrowKind::SingleV1] {
+        let w = world(kind);
+        let env = &w.env;
+        init(&w, vec![env, w.laudo.address.clone()]);
+        w.laudo.register(&w.esc, &terms(&w));
+        // Before funding, the platform points the escrow at an address that never signed.
+        let x = Address::generate(env);
+        if kind == EscrowKind::SingleV1 {
+            let c = escrow_v1::Client::new(env, &w.esc);
+            let mut p = c.get_escrow();
+            p.roles.receiver = x.clone();
+            p.roles.service_provider = x.clone();
+            c.update_escrow(&w.platform, &p);
+        } else {
+            let c = escrow::Client::new(env, &w.esc);
+            let mut p = c.get_escrow();
+            p.roles.receiver = x.clone();
+            p.roles.service_providers = vec![env, x.clone()];
+            c.update_escrow(&w.admin, &p);
+        }
+        fund_and_dispute(&w);
+        w.laudo.open_case(&w.esc, &0);
+        let salt = BytesN::from_array(env, &[7; 32]);
+        let seal = w.laudo.offer_seal(&0, &10_000, &salt);
+        let r = w.laudo.try_seal_offer(&w.esc, &0, &x, &seal);
+        env.ledger().set_timestamp(AFTER_VOTING);
+        w.laudo.execute(&w.esc, &0);
+        println!("B08 {:?}: unsigned receiver tries to offer -> {:?}; after default it holds {}", kind, r.as_ref().err(), w.usdc.balance(&x));
+        assert_eq!(r, Err(Ok(Error::NotParty)));
+        assert_eq!(w.usdc.balance(&x), 0);
     }
 }

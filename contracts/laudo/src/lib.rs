@@ -744,7 +744,13 @@ impl Laudo {
     /// Seal an offer: `seal = sha256(round || bps || salt)`, where `bps` is the
     /// provider's share. Only the case's client and provider may seal.
     pub fn seal_offer(e: Env, escrow: Address, milestone: u32, party: Address, seal: BytesN<32>) -> Result<u32, Error> {
+        let reg = load_reg(&e, &escrow)?;
         let c = load_case(&e, &escrow, milestone)?;
+        // Only people who signed the terms may make offers, even if the escrow's
+        // receiver was changed after registration.
+        if !reg.parties.contains(&party) {
+            return Err(Error::NotParty);
+        }
         if c.outcome != Outcome::Open {
             return Err(Error::AlreadyExecuted);
         }
