@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Accord } from '../components/Accord'
 import { Address } from '../components/Address'
 import { Mark } from '../components/Mark'
-import { NETS, type Net } from '../config'
+import { NETS, isKnownBuild, type Net } from '../config'
 import { getEscrow, getLaudoState, tokenSymbol } from '../lib/chain'
 import { AWARD, AWARD_LANGS, isAwardLang, type AwardLang } from '../lib/awardCopy'
 import { amount, pct, short } from '../lib/format'
@@ -68,6 +68,7 @@ export function AwardPage() {
         </div>
       </div>
       <article className="award" lang={lang}>
+        {!isKnownBuild(e.wasm) && <p className="award-warning" role="alert">{L.unknownBuild}</p>}
         <div className="mark-row"><Mark size={48} /></div>
         <h1>{t('award.title')}</h1>
         <p className="sub">{L.sub} · {L.kase} {short(escrow, 6)}{e.multi ? ` · ${L.milestone} ${m + 1}` : ''} · Stellar {net}</p>

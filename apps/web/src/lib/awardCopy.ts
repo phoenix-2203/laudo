@@ -19,6 +19,7 @@ export type AwardCopy = {
   print: string
   seeCase: string
   notYet: string
+  unknownBuild: string
   kase: string
   milestone: string
   theClient: string
@@ -53,6 +54,7 @@ export const AWARD: Record<AwardLang, AwardCopy> = {
     print: 'Print or save as PDF',
     seeCase: 'See the case',
     notYet: 'This case hasn’t ended yet, so there is no award.',
+    unknownBuild: 'Warning: this escrow does not run a Trustless Work build Laudo knows. Its title, roles and amounts are not verified.',
     kase: 'Case',
     milestone: 'milestone',
     theClient: 'the Client',
@@ -85,6 +87,7 @@ export const AWARD: Record<AwardLang, AwardCopy> = {
     print: 'Imprimir o guardar como PDF',
     seeCase: 'Ver el caso',
     notYet: 'Este caso aún no termina, así que no hay laudo.',
+    unknownBuild: 'Atención: este escrow no ejecuta una versión de Trustless Work que Laudo conozca. Su título, roles y montos no están verificados.',
     kase: 'Caso',
     milestone: 'hito',
     theClient: 'el Cliente',
@@ -117,6 +120,7 @@ export const AWARD: Record<AwardLang, AwardCopy> = {
     print: 'Yazdır veya PDF olarak kaydet',
     seeCase: 'Davayı gör',
     notYet: 'Bu dava henüz sonuçlanmadı, bu yüzden bir karar yok.',
+    unknownBuild: 'Uyarı: bu emanet hesabı Laudo’nun tanıdığı bir Trustless Work sürümünü çalıştırmıyor. Başlığı, rolleri ve tutarları doğrulanmamıştır.',
     kase: 'Dava',
     milestone: 'aşama',
     theClient: 'Müşteri',
@@ -149,6 +153,7 @@ export const AWARD: Record<AwardLang, AwardCopy> = {
     print: 'Imprimir ou salvar como PDF',
     seeCase: 'Ver o caso',
     notYet: 'Este caso ainda não terminou, então não há laudo.',
+    unknownBuild: 'Atenção: este escrow não executa uma versão do Trustless Work que o Laudo conheça. O título, os papéis e os valores não foram verificados.',
     kase: 'Caso',
     milestone: 'etapa',
     theClient: 'o Cliente',

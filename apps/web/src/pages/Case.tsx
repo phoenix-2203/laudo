@@ -6,7 +6,7 @@ import { LocalValue } from '../components/LocalValue'
 import { Address } from '../components/Address'
 import { CheckForm } from '../components/CheckForm'
 import { SignIn } from '../components/SignIn'
-import { NETS, type Net } from '../config'
+import { NETS, isKnownBuild, type Net } from '../config'
 import {
   getEscrow, getLaudoState, isContractId, offerSeal, quorumSplit, stageOf, tokenSymbol,
   type EscrowView, type LaudoState, type Stage,
@@ -93,6 +93,15 @@ export function CasePage() {
           </div>
         )}
       </div>
+
+      {reg && !isKnownBuild(e.wasm) && (
+        <div className="note bad" role="alert" style={{ margin: '-12px 0 28px' }}>
+          {es
+            ? 'Este escrow no ejecuta una versión de Trustless Work que Laudo conozca, así que su título, roles y montos no están verificados.'
+            : 'This escrow does not run a Trustless Work build Laudo knows, so its title, roles and amounts are not verified.'}
+          {e.wasm && <div className="small mono" style={{ marginTop: 6 }}>wasm {e.wasm.slice(0, 16)}…</div>}
+        </div>
+      )}
 
       {e.multi && e.milestones.length > 1 && (
         <div className="seg" role="group" aria-label="Milestone" style={{ marginBottom: 24 }}>

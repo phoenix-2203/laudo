@@ -51,6 +51,13 @@ export const TW_BUILDS: Record<string, Kind> = {
 
 export type Kind = 'SingleMain' | 'SingleDevelop' | 'MultiMain' | 'MultiDevelop'
 
+/** Trustless Work's v1 single-release build, as its API and Escrow Blocks deploy it on testnet. */
+export const TW_V1_WASM = '7c3f7b2af92ad86092708b23babf80f9e1308d7f3ce18b703b9499192ecc934b'
+
+/** True if a contract runs a Trustless Work escrow build Laudo knows. Anything else can claim
+ *  any title or roles, so pages that show a Laudo case warn about it. */
+export const isKnownBuild = (wasm: string | null) => !!wasm && (wasm in TW_BUILDS || wasm === TW_V1_WASM)
+
 /** The escrow build Trustless Work's API deploys on testnet; Try it live uses it. */
 export const TW_API_TESTNET_WASM = '20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3'
 
