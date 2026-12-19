@@ -127,8 +127,8 @@ roles: {
 }`
 
   const panelList = (real ? members.map((m) => `    '${m}',`) : Array.from({ length: panel }, (_, i) => `    'G…PANEL${i + 1}',`)).join('\n')
-  const step2 = `// 2. Register the dispute terms. The escrow's admin and every party sign,
-//    so nobody has a panel imposed on them. Terms can't change afterwards.
+  const step2 = `// 2. Register the dispute terms BEFORE the escrow is funded. The escrow's admin
+//    and every party sign, so nobody has a panel imposed on them. Terms can't change afterwards.
 import { Client } from '@laudo/client'
 
 const laudo = new Client({ contractId: LAUDO, rpcUrl, networkPassphrase, publicKey: admin })

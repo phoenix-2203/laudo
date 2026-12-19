@@ -322,6 +322,9 @@ Known limits, honestly:
   offers to signers too (test B08); it ships with the next deployment.
 - **Anyone can deploy a contract that imitates an escrow** and run a Laudo case on it. It can only move its own money,
   and the case page and the award say plainly when an escrow doesn't run a Trustless Work build Laudo knows.
+- **Register the terms before funding.** If an escrow names Laudo as its only resolver but nobody registered terms, a
+  dispute can't open a case until every party signs terms, and a side that is losing may refuse. The case page warns
+  about an escrow in this state, and `laudo.ts` and the Builders page register terms first.
 - **A round of offers that doesn't meet shows both numbers.** Each side can offer again in a new round.
 - **Terms and cases stay on chain for 180 days after they were last used,** then go to Stellar's archive. Anyone can
   restore them for a small fee; nothing is lost.

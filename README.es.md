@@ -317,6 +317,10 @@ Límites conocidos, con honestidad:
 - **Cualquiera puede desplegar un contrato que imite un escrow** y abrir un caso de Laudo con él. Solo puede mover su
   propio dinero, y la página del caso y el laudo avisan claramente cuando un escrow no ejecuta una versión de Trustless
   Work que Laudo conozca.
+- **Registra los términos antes de fondear.** Si un escrow nombra a Laudo como único resolvedor pero nadie registró
+  términos, una disputa no puede abrir caso hasta que todas las partes firmen términos, y la parte que va perdiendo puede
+  negarse. La página del caso avisa de un escrow en este estado, y `laudo.ts` y la página de Builders registran los
+  términos primero.
 - **Una ronda de ofertas que no se cruza muestra ambos números.** Cada parte puede ofertar de nuevo en otra ronda.
 - **Los términos y los casos quedan en la cadena 180 días desde su último uso,** y luego pasan al archivo de Stellar.
   Cualquiera puede restaurarlos por una pequeña comisión; no se pierde nada.
