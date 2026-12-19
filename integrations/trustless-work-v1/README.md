@@ -6,6 +6,13 @@
 
 Only dependency: `@stellar/stellar-sdk` (tested with 17.5). No `Buffer` needed, so it runs in the browser as is.
 
+**Before you rely on it:**
+- Register the terms **before** the escrow is funded. If an escrow names Laudo as its only resolver and has no terms, a
+  dispute can't open a case until every party signs terms, which a losing side may refuse.
+- The deployed `CDKT5…` predates one fix on this branch (test B08): if a platform changes the escrow's receiver after the
+  terms are signed, that deployment still lets the new receiver make sealed offers. The panel and the default split
+  pay only the people who signed. The fix ships with the next deployment, so don't change roles after registering.
+
 ## Wiring it into an app
 
 | Step | Who | Call |
