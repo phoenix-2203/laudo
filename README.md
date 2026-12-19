@@ -20,6 +20,7 @@ the money, the escrow never freezes, and Trustless Work's code doesn't change.
   https://phoenix-2203.github.io/laudo/#/try). Sign in with a passkey and run a real case on Stellar testnet, ending any
   of three ways; Laudo's relayer pays the fees.
 - **Demo video (2:30):** [watch on YouTube](https://youtu.be/CCyoaDT4xp0)
+- **Pitch deck (8 slides, PDF):** [docs/Laudo-pitch-deck.pdf](docs/Laudo-pitch-deck.pdf)
 - **Check every claim in one command** (read-only, no wallet, about 20 seconds):
   `cd scripts/testnet && npm ci && node judge-check.mjs`
 - **Every case so far:** [History](https://uselaudo.vercel.app/#/history) lists each Laudo case on testnet, read

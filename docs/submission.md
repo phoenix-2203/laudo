@@ -53,6 +53,7 @@ Reflector (an escrow's value in a local currency on the case page).
 - Try it live: https://uselaudo.vercel.app/#/try
 - Repo: https://github.com/phoenix-2203/laudo
 - Demo video: https://youtu.be/CCyoaDT4xp0
+- Pitch deck: https://github.com/phoenix-2203/laudo/blob/main/docs/Laudo-pitch-deck.pdf
 - Laudo on testnet: CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65
 
 ## Track
