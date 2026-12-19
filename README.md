@@ -91,7 +91,7 @@ Teams building on Trustless Work have raised the same gap in public GitHub issue
 Laudo is that flow as a contract: sealed offers first, then a panel both sides agreed to, then a default split that
 anyone can trigger once the deadline passes.
 
-**First integration by another team.** BountyBox, a bug-bounty escrow also built for Build Your Bridge, tested Laudo on
+**First integration by another team (testnet test).** [BountyBox](https://github.com/theguynextd0r/bountybox), a bug-bounty escrow also built for Build Your Bridge, tested Laudo on
 one bounty, separate from its main flow. It runs on Trustless Work **v1**, so it used the
 [v1-ready Laudo](https://github.com/phoenix-2203/laudo/tree/laudo-v1/integrations/trustless-work-v1) (see
 [Trust model and limits](#trust-model-and-limits)). Trustless Work's API accepted Laudo as the resolver of test bounty

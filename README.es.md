@@ -94,7 +94,7 @@ Equipos que construyen sobre Trustless Work han señalado el mismo vacío en iss
 Laudo es ese flujo como contrato: primero ofertas selladas, luego un panel que ambas partes aceptaron, y luego un
 reparto por defecto que cualquiera puede ejecutar cuando vence el plazo.
 
-**Primera integración de otro equipo.** BountyBox, un escrow de bug bounties también creado para Build Your Bridge,
+**Primera integración de otro equipo (prueba en testnet).** [BountyBox](https://github.com/theguynextd0r/bountybox), un escrow de bug bounties también creado para Build Your Bridge,
 probó Laudo en un bounty, aparte de su flujo principal. Usa Trustless Work **v1**, así que usó el
 [Laudo compatible con v1](https://github.com/phoenix-2203/laudo/tree/laudo-v1/integrations/trustless-work-v1). La API de
 Trustless Work aceptó a Laudo como resolvedor del bounty de prueba
