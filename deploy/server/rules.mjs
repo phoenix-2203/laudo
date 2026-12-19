@@ -32,6 +32,15 @@ export function relayRefusal(op, { laudo, walletWasm }) {
   return null
 }
 
+/**
+ * True if any authorization would be satisfied by the transaction's source account, which is
+ * the relayer. A relayed call arriving without signed auth gets its auth from simulation; if
+ * the call names the relayer as a party or panel member, that auth would be the relayer's own.
+ */
+export function usesSourceAuth(auth) {
+  return (auth ?? []).some((a) => a.credentials().switch().name === 'sorobanCredentialsSourceAccount')
+}
+
 export function panelProblems(p) {
   const out = []
   const isAcct = (a) => typeof a === 'string' && (StrKey.isValidEd25519PublicKey(a) || StrKey.isValidContract(a))

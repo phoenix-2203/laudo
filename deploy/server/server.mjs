@@ -16,7 +16,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Horizon, Keypair, Operation, TransactionBuilder, rpc } from '@stellar/stellar-sdk'
-import { cleanPanel, panelProblems, relayRefusal } from './rules.mjs'
+import { cleanPanel, panelProblems, relayRefusal, usesSourceAuth } from './rules.mjs'
 
 const PORT = Number(process.env.PORT || 8797)
 const DATA = process.env.LAUDO_DATA || '/var/lib/laudo'
@@ -81,6 +81,8 @@ async function relay(envelopeXdr) {
     if (rpc.Api.isSimulationError(sim)) throw httpError(422, sim.error.split('\n')[0].slice(0, 300))
     if (BigInt(sim.minResourceFee) > MAX_FEE) throw httpError(403, `That call costs more than the relayer pays for (${sim.minResourceFee} stroops).`)
     const ready = rpc.assembleTransaction(tx, sim).build()
+    // Simulation fills in auth the call didn't bring; never let that be the relayer's own.
+    if (usesSourceAuth(ready.operations[0].auth)) throw httpError(403, 'The relayer never authorizes a call itself.')
     ready.sign(relayer)
     const sent = await RPC.sendTransaction(ready)
     if (sent.status === 'ERROR') throw httpError(422, 'The network rejected the transaction.')
@@ -107,6 +109,9 @@ function allow(ip, bucket, n, perMs) {
   return true
 }
 setInterval(() => hits.clear(), 3_600_000)
+// Per visitor, and for everyone together: requests through Vercel can share one address, and a
+// header naming the visitor can be forged by a direct caller, so the shared cap is the real bound.
+const allowBoth = (ip, bucket, n, all, perMs) => allow(ip, bucket, n, perMs) && allow('*', bucket, all, perMs)
 
 // ---- http -------------------------------------------------------------------
 const httpError = (status, message) => Object.assign(new Error(message), { status })
@@ -131,14 +136,14 @@ async function handle(req, res, ip) {
     }
   }
   if (req.method === 'POST' && path === '/relay') {
-    if (!allow(ip, 'relay', 30, 60_000)) throw httpError(429, 'Too many requests; try again in a minute.')
+    if (!allowBoth(ip, 'relay', 30, 300, 60_000)) throw httpError(429, 'Too many requests; try again in a minute.')
     const { xdr } = await body(req)
     if (typeof xdr !== 'string') throw httpError(400, 'Send { xdr }.')
     return relay(xdr)
   }
   if (req.method === 'GET' && path === '/panels') return { panels: readPanels().map(publicPanel) }
   if (req.method === 'POST' && path === '/panels') {
-    if (!allow(ip, 'panels', 5, 3_600_000)) throw httpError(429, 'Five panels an hour at most; try again later.')
+    if (!allowBoth(ip, 'panels', 5, 60, 3_600_000)) throw httpError(429, 'Five panels an hour at most; try again later.')
     const p = await body(req, 8_000)
     const bad = panelProblems(p)
     if (bad.length) throw httpError(400, `That panel isn’t valid: ${bad.join(', ')}.`)
@@ -173,9 +178,11 @@ http.createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Delete-Token')
   }
   if (req.method === 'OPTIONS') { res.writeHead(204).end(); return }
-  // Behind Caddy on the same machine: trust its X-Forwarded-For, nothing else.
+  // Behind Caddy on the same machine. Through Vercel, Caddy sees Vercel's address, so prefer the
+  // visitor Vercel names; per-visitor limits are a courtesy, the shared caps are the bound.
   const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
-  const ip = (local && String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim()) || req.socket.remoteAddress
+  const first = (h) => String(req.headers[h] ?? '').split(',')[0].trim()
+  const ip = (local && (first('x-vercel-forwarded-for') || first('x-real-ip') || first('x-forwarded-for'))) || req.socket.remoteAddress
   try {
     const out = await handle(req, res, ip)
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(out))

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Address, Contract, Keypair, Operation, nativeToScVal, xdr } from '@stellar/stellar-sdk'
-import { panelProblems, relayRefusal } from './rules.mjs'
+import { panelProblems, relayRefusal, usesSourceAuth } from './rules.mjs'
 
 const LAUDO = 'CASDIJ7I7EWWUJMDA32PHAHDWBYCIUL5DVKWCKTY2LCK2IUUDFLE2R65'
 const WASM = '97ce047884106b1c6c3bb40b8973cc48db1c4dad95c9e20462bf2c701daa764e'
@@ -29,4 +29,11 @@ test('panels follow the contract rules', () => {
   assert.ok(panelProblems({ ...ok, quorum: 1 }).includes('quorum'))
   assert.ok(panelProblems({ ...ok, name: 'see https://x.y' }).includes('name'))
   assert.ok(panelProblems({ ...ok, members: [m[0], m[0]] }).includes('duplicate'))
+})
+
+test('spots auth that simulation would fill in as the relayer itself', () => {
+  assert.equal(usesSourceAuth([addrAuth()]), false)
+  assert.equal(usesSourceAuth([]), false)
+  assert.equal(usesSourceAuth(undefined), false)
+  assert.equal(usesSourceAuth([addrAuth(), sourceAuth()]), true)
 })
